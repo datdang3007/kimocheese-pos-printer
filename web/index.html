@@ -7,17 +7,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Kimocheese">
-<meta name="theme-color" content="#ffb400">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>Kimocheese In Tem</title>
 <style>
 /* VOICE: quầy bán bận rộn, người không rành công nghệ: chữ to, ít chữ, bấm một tay
-   IDEA: cuộn tem dán tô – mỗi nút là một con tem, bấm là ra tem
-   PICTURE: ba "con tem" lớn chiếm gần hết màn hình In tem
-   COLOUR and TYPE: nền kem, vàng xoài #ffb400 làm chủ, xanh lá #1f7a3f cho topping, đỏ cho lỗi; chữ hệ thống, số tabular
-   LAYOUT: thanh trạng thái máy in + doanh thu hôm nay ở trên, 3 tem ở giữa, "Vừa in" bên dưới, tab đáy */
-:root{color-scheme:light;--bg:#fffaf0;--card:#fff;--ink:#1d1a14;--mute:#6f6758;--line:#eadfca;--main:#ffb400;--main-ink:#3a2a00;--ok:#1f7a3f;--okbg:#e6f4ea;--bad:#c8321e;--badbg:#fde2dd;--warn:#b86e00}
+   IDEA: theo chuẩn Apple Human Interface Guidelines – nhìn như app có sẵn trên iPhone, quen tay ngay
+   PICTURE: ba thẻ tem lớn chiếm gần hết màn hình In tem
+   COLOUR and TYPE: nền xám hệ thống #f2f2f7, thẻ trắng không viền, xanh hệ thống #007aff cho hành động, đỏ #ff3b30 cho hủy/lỗi; font SF (-apple-system), số tabular
+   LAYOUT: tiêu đề lớn + trạng thái máy in + doanh thu hôm nay ở trên, 3 thẻ ở giữa, "Vừa in" bên dưới, tab bar mờ ở đáy */
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#000;--mute:#8e8e93;--line:#e5e5ea;--fill:#f2f2f7;--main:#007aff;--main-ink:#fff;--ok:#248a3d;--okbg:#e5f9ea;--bad:#ff3b30;--badbg:#fff0ef;--warn:#ff9500}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -115,6 +115,24 @@ nav button.on{color:var(--ink)}
 .login #lEmail{font-size:16px;letter-spacing:0;text-align:left}
 .login .btn{min-height:56px;font-size:18px}
 .link{color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px;margin-top:8px}
+/* Chuẩn iOS (phong cách số 2) */
+:root{--bg:#f2f2f7;--card:#fff;--ink:#000;--mute:#8e8e93;--line:#e5e5ea;--main:#007aff;--main-ink:#fff;--ok:#007aff;--okbg:#fff}
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif}
+.top{background:rgba(242,242,247,.92);backdrop-filter:blur(12px);border-bottom:0}
+.top h1{font-size:28px;font-weight:700}
+.tem{border:0;border-radius:14px;box-shadow:none}
+.tem::before,.tem::after{display:none}
+.bowl{background:#fff}.bowl .price{color:#000}
+.tops .tem{background:#fff;border:0}.tops .tem .price{color:#000}.tops .tem .hint{color:#007aff}
+.step button,.presets button{border:0;background:#f2f2f7;border-radius:10px}
+.presets button.on{background:#007aff;color:#fff}
+.go{background:#007aff;border-radius:14px}
+.card{border:0;border-radius:12px}
+.btn{border:0;background:#f2f2f7;color:#007aff}.btn.red{background:#fff0ef;color:#ff3b30}
+nav{background:rgba(249,249,249,.94);backdrop-filter:blur(12px)}nav button.on{color:#007aff}
+.badge.ok{background:#e5f9ea;color:#248a3d}
+.seg{background:#e3e3e8}.newpass{border-color:#007aff;background:#f2f8ff}.prow .bar{background:#f2f2f7}.prow .bar i{background:#007aff}.range input,.in{border:0;background:#fff}
+.card .in,.field .in{background:var(--fill)}.btn.dark{background:#007aff;border-color:#007aff;color:#fff}.sw.on{background:#34c759}.dot.ok{background:#34c759}.dot.warn{background:#ff9500}.dot.bad{background:#ff3b30}.login .in{background:#fff}
 @media (prefers-reduced-motion:reduce){.sw::after{transition:none}.tops .tem:active{transform:none}}
 </style>
 </head>
