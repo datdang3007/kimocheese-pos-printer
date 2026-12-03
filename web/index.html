@@ -10,435 +10,578 @@
 <meta name="theme-color" content="#ffb400">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Kimocheese Bán Hàng</title>
+<title>Kimocheese In Tem</title>
 <style>
-/* VOICE: quầy bán nhanh, chữ to, bấm được bằng một tay
-   IDEA: tờ order ở quầy trái cây – ô vị sốt như miếng trái cây, tổng tiền như con tem
-   PICTURE: lưới 4 vị sốt màu trái cây là phần chính của màn hình
-   COLOUR and TYPE: nền trắng kem, vàng xoài #ffb400 làm chủ, xanh lá đậm phụ, đỏ cảnh báo; Be Vietnam Pro
-   LAYOUT: thanh trạng thái trên, nội dung cuộn, thanh tổng tiền + nút Bán dính đáy, tab dưới cùng */
-:root{color-scheme:light;--bg:#fffaf0;--card:#fff;--ink:#1d1a14;--mute:#6f6758;--line:#eadfca;--main:#ffb400;--main-ink:#3a2a00;--ok:#1f7a3f;--bad:#c8321e;--warn:#b86e00}
+/* VOICE: quầy bán bận rộn, người không rành công nghệ: chữ to, ít chữ, bấm một tay
+   IDEA: cuộn tem dán tô – mỗi nút là một con tem, bấm là ra tem
+   PICTURE: ba "con tem" lớn chiếm gần hết màn hình In tem
+   COLOUR and TYPE: nền kem, vàng xoài #ffb400 làm chủ, xanh lá #1f7a3f cho topping, đỏ cho lỗi; chữ hệ thống, số tabular
+   LAYOUT: thanh trạng thái máy in + doanh thu hôm nay ở trên, 3 tem ở giữa, "Vừa in" bên dưới, tab đáy */
+:root{color-scheme:light;--bg:#fffaf0;--card:#fff;--ink:#1d1a14;--mute:#6f6758;--line:#eadfca;--main:#ffb400;--main-ink:#3a2a00;--ok:#1f7a3f;--okbg:#e6f4ea;--bad:#c8321e;--badbg:#fde2dd;--warn:#b86e00}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 "Be Vietnam Pro",system-ui,-apple-system,sans-serif;overflow-x:clip}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 :focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-.top h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
+.top .row1{display:flex;align-items:center;gap:10px}
+.top h1{font-size:19px;margin:0;font-weight:800}
 .pstat{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);text-align:right}
-.dot{width:10px;height:10px;border-radius:50%;background:#bbb;flex:none}
+.dot{width:11px;height:11px;border-radius:50%;background:#bbb;flex:none}
 .dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
-main{padding:14px 16px 190px;max-width:720px;margin:0 auto}
-h2{font-size:15px;margin:18px 0 8px;color:var(--mute);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.flav{min-height:84px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:20px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
-.flav small{font-size:12px;font-weight:500;color:var(--mute)}
-.flav.on{background:var(--main);border-color:#e09e00;color:var(--main-ink)}
-.flav .n{position:absolute;top:8px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--main-ink);color:#fff;font-size:13px;display:none;align-items:center;justify-content:center}
-.flav.on .n{display:flex}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:48px;padding:0 16px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-weight:600}
-.chip.on{background:#e8f5ec;border-color:var(--ok);color:var(--ok)}
-.chip em{font-style:normal;font-weight:500;color:var(--mute);margin-left:4px}
-.chip.on em{color:var(--ok)}
-.in{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px}
-.bar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px}
-.bar .sum{flex:1}
-.bar .sum b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar .sum span{font-size:13px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sell{min-height:60px;padding:0 22px;border-radius:16px;background:var(--ink);color:#fff;font-size:18px;font-weight:800;white-space:nowrap}
-.sell:disabled{opacity:.35}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
-nav button{height:64px;font-size:13px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{color:var(--ink)}
+.today{margin-top:6px;font-size:14px;color:var(--mute)}
+.today b{color:var(--ink)}
+main{padding:14px 16px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+h2{font-size:15px;margin:20px 0 8px;color:var(--mute);font-weight:600}
 .view{display:none}.view.on{display:block}
+/* con tem */
+.tem{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;overflow:hidden}
+.tem::before,.tem::after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.tem::before{left:-11px}.tem::after{right:-11px}
+.tem .name{font-size:20px;font-weight:800}
+.tem .price{font-size:30px;font-weight:800;line-height:1.1}
+.bowl{border-color:#e9b23a;background:#fff8e6}
+.bowl .price{color:var(--main-ink)}
+.step{display:flex;align-items:center;gap:10px;margin-top:12px}
+.step button{width:56px;height:56px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:28px;font-weight:700;line-height:1}
+.step .qty{flex:1;text-align:center;font-size:36px;font-weight:800}
+.presets{display:flex;gap:8px;margin-top:10px}
+.presets button{flex:1;min-height:44px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:700}
+.presets button.on{border-color:var(--main-ink);background:var(--main);color:var(--main-ink)}
+.go{display:block;width:100%;margin-top:12px;min-height:64px;border-radius:16px;background:var(--ink);color:#fff;font-size:19px;font-weight:800}
+.go:disabled{opacity:.4}
+.tops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.tops .tem{text-align:left;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;border-color:#9fd3ae;background:var(--okbg)}
+.tops .tem .price{color:var(--ok);font-size:26px}
+.tops .tem .hint{font-size:13px;color:var(--ok);font-weight:600}
+.tops .tem:active{transform:scale(.98)}
+.tops .tem:disabled{opacity:.4}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.ord{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:start}
-.ord .no{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-.ord .t{font-weight:700}
-.ord .d{font-size:14px;color:var(--mute)}
-.ord .r{text-align:right;white-space:nowrap}
-.ord .r b{font-variant-numeric:tabular-nums}
-.ord .acts{grid-column:1/-1;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.ord.x{opacity:.5}.ord.x .t{text-decoration:line-through}
-.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.batch{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:start}
+.batch .t{font-weight:700}
+.batch .d{font-size:13px;color:var(--mute)}
+.batch .r{text-align:right}
+.batch .acts{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+.batch.x{opacity:.5}.batch.x .t{text-decoration:line-through}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
 .btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
 .btn.red{border-color:var(--bad);color:var(--bad)}
 .btn.red.arm{background:var(--bad);color:#fff}
+.btn.full{width:100%}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eee;white-space:nowrap}
-.badge.p{background:#fff1cc;color:#8a5a00}.badge.ok{background:#e1f3e7;color:var(--ok)}.badge.bad{background:#fde2dd;color:var(--bad)}
-.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.big .card b{display:block;font-size:clamp(26px,8vw,38px);line-height:1.1;font-variant-numeric:tabular-nums}
-.big .card span{font-size:13px;color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.row .in{flex:1}
-.row .price{flex:0 0 110px;text-align:right}
+.badge.p{background:#fff1cc;color:#8a5a00}.badge.ok{background:var(--okbg);color:var(--ok)}.badge.bad{background:var(--badbg);color:var(--bad)}
+/* báo cáo */
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#f1e8d6;border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:9px;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.range{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.range input{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);font-size:16px;flex:1}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.kpis .card{margin:0}
+.kpis b{display:block;font-size:clamp(24px,7.5vw,34px);line-height:1.1}
+.kpis span{font-size:13px;color:var(--mute)}
+.kpis .wide{grid-column:1/-1}
+.prow{padding:10px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .h{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.prow .bar{height:8px;border-radius:4px;background:#f1e8d6;margin:6px 0}
+.prow .bar i{display:block;height:100%;border-radius:4px;background:var(--main)}
+.prow .s{font-size:13px;color:var(--mute)}
+/* cài đặt */
+.field{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.field label{flex:1;font-weight:600}
+.in{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px}
+.field .in{width:130px;text-align:right}
 .sw{flex:none;width:52px;height:32px;border-radius:999px;background:#ddd;position:relative}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
 .sw.on{background:var(--ok)}.sw.on::after{left:23px}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:9;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw;display:none}
-.toast.bad{background:var(--bad)}
-.login{max-width:380px;margin:12vh auto 0;padding:0 20px}
-.login h1{font-size:34px;line-height:1.05;margin:0 0 6px}
-.login p{color:var(--mute);margin:0 0 20px}
-.login .in{margin-bottom:10px}
-.login .btn{width:100%;min-height:54px;font-size:17px}
+.newpass{font-size:40px;font-weight:800;letter-spacing:4px;text-align:center;padding:14px;border:2px dashed var(--main-ink);border-radius:14px;background:#fff8e6;margin-top:10px}
 .muted{color:var(--mute);font-size:14px}
 .err{color:var(--bad);font-size:14px;min-height:20px}
-@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{height:64px;font-size:13px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:var(--ink);color:#fff;padding:10px 10px 10px 16px;border-radius:14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);width:min(92vw,520px);display:none;align-items:center;gap:10px}
+.toast span{flex:1}
+.toast.bad{background:var(--bad)}
+.toast button{min-height:40px;padding:0 14px;border-radius:10px;background:#fff;color:var(--ink);font-weight:800}
+.login{max-width:380px;margin:14vh auto 0;padding:0 20px}
+.login h1{font-size:34px;line-height:1.05;margin:0 0 6px}
+.login p{color:var(--mute);margin:0 0 20px}
+.login .in{margin-bottom:10px;font-size:22px;text-align:center;letter-spacing:2px}
+.login #lEmail{font-size:16px;letter-spacing:0;text-align:left}
+.login .btn{min-height:56px;font-size:18px}
+.link{color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.sw::after{transition:none}.tops .tem:active{transform:none}}
 </style>
 </head>
 <body>
 
 <div id="loginView" class="login" hidden>
   <h1>Kimocheese</h1>
-  <p>Đăng nhập tài khoản quán để bán hàng.</p>
+  <p id="lHint">Nhập mật khẩu của quán để bắt đầu in tem.</p>
   <form id="loginForm">
-    <input id="lEmail" class="in" type="email" autocomplete="username" placeholder="Email" value="quan@kimocheese.vn">
-    <input id="lPass" class="in" type="password" autocomplete="current-password" placeholder="Mật khẩu">
+    <input id="lEmail" class="in" type="email" autocomplete="username" placeholder="Email quản lý" hidden>
+    <input id="lPass" class="in" type="password" inputmode="text" autocomplete="current-password" placeholder="Mật khẩu">
     <div id="lErr" class="err"></div>
-    <button class="btn dark" type="submit">Đăng nhập</button>
+    <button class="btn dark full" type="submit">Đăng nhập</button>
   </form>
+  <button id="lMode" class="link" type="button">Đăng nhập tài khoản quản lý</button>
 </div>
 
 <div id="app" hidden>
   <header class="top">
-    <h1 id="shopName">KIMOCHEESE</h1>
-    <div class="pstat"><span id="pText">Đang kiểm tra máy in…</span><span id="pDot" class="dot"></span></div>
+    <div class="row1">
+      <h1 id="shopName">KIMOCHEESE</h1>
+      <div class="pstat"><span id="pText">Đang kiểm tra máy in…</span><span id="pDot" class="dot"></span></div>
+    </div>
+    <div class="today" id="today">Hôm nay: …</div>
   </header>
 
   <main>
-    <section id="v-sell" class="view on">
-      <h2>Vị sốt · chọn 1 vị, chọn 2 vị là Mix</h2>
-      <div id="flavors" class="grid"></div>
-      <h2>Thêm / bớt</h2>
-      <div id="toppings" class="chips"></div>
-      <h2>Ghi chú (không bắt buộc)</h2>
-      <input id="note" class="in" maxlength="60" placeholder="vd: ít đá, khách quen">
-    </section>
+    <section id="v-print" class="view on">
+      <div class="tem bowl">
+        <div class="name" id="bowlName">Trái cây tô</div>
+        <div class="price num" id="bowlPrice">40.000đ</div>
+        <div class="step">
+          <button id="minus" aria-label="Bớt 1">−</button>
+          <div class="qty num" id="qty">1</div>
+          <button id="plus" aria-label="Thêm 1">+</button>
+        </div>
+        <div class="presets" id="presets">
+          <button data-q="1">1</button><button data-q="5">5</button><button data-q="10">10</button><button data-q="20">20</button>
+        </div>
+        <button class="go" id="goBowl">In 1 tem · 40.000đ</button>
+      </div>
 
-    <section id="v-orders" class="view">
-      <h2 id="ordersHead">Đơn hôm nay</h2>
-      <div id="orders"></div>
+      <div class="tops">
+        <button class="tem" id="goTop5" data-code="top5">
+          <div><div class="name" id="top5Name">Topping</div><div class="price num" id="top5Price">5.000đ</div></div>
+          <div class="hint">Chạm để in 1 tem</div>
+        </button>
+        <button class="tem" id="goTop10" data-code="top10">
+          <div><div class="name" id="top10Name">Topping mix</div><div class="price num" id="top10Price">10.000đ</div></div>
+          <div class="hint">Chạm để in 1 tem</div>
+        </button>
+      </div>
+
+      <h2>Vừa in hôm nay</h2>
+      <div id="recent"><p class="muted">Chưa in tem nào hôm nay.</p></div>
     </section>
 
     <section id="v-report" class="view">
-      <h2>Hôm nay</h2>
-      <div class="big">
-        <div class="card"><b id="rBowls">0</b><span>tô đã bán</span></div>
-        <div class="card"><b id="rRev">0đ</b><span>doanh thu</span></div>
+      <div class="seg" id="grain">
+        <button data-g="day" class="on">Ngày</button><button data-g="week">Tuần</button><button data-g="month">Tháng</button><button data-g="year">Năm</button>
       </div>
-      <h2>Theo vị hôm nay</h2>
-      <div class="card"><table><tbody id="rFlav"></tbody></table></div>
-      <h2>14 ngày gần nhất</h2>
-      <div class="card"><table><thead><tr><th>Ngày</th><th class="n">Tô</th><th class="n">Doanh thu</th></tr></thead><tbody id="rDays"></tbody></table></div>
+      <div class="range">
+        <input type="date" id="rFrom" aria-label="Từ ngày"><span class="muted">đến</span><input type="date" id="rTo" aria-label="Đến ngày">
+      </div>
+      <div class="kpis">
+        <div class="card wide"><b class="num" id="kRev">0đ</b><span id="kRange">doanh thu</span></div>
+        <div class="card"><b class="num" id="kBowl">0</b><span>tô</span></div>
+        <div class="card"><b class="num" id="kTop">0</b><span>tem topping</span></div>
+      </div>
+      <h2 id="rHead">Theo ngày</h2>
+      <div class="card" id="rRows"><p class="muted">Đang tải…</p></div>
     </section>
 
-    <section id="v-menu" class="view">
-      <h2>Giá tô</h2>
-      <div class="card">
-        <div class="row"><span style="flex:1">Tô 1 vị</span><input id="mBase" class="in price" inputmode="numeric"></div>
-        <div class="row" style="margin:0"><span style="flex:1">Tô mix 2 vị</span><input id="mMix" class="in price" inputmode="numeric"></div>
+    <section id="v-settings" class="view">
+      <h2>Máy in</h2>
+      <div class="card"><div id="sPrinter" class="muted">Đang kiểm tra…</div></div>
+
+      <div id="adminBox" hidden>
+        <h2>Giá tem (quản lý)</h2>
+        <div class="card" id="priceBox"></div>
+        <button class="btn dark full" id="savePrices">Lưu giá</button>
+
+        <h2>Đổi mật khẩu nhân viên (quản lý)</h2>
+        <div class="card">
+          <p class="muted" style="margin-top:0">Đổi xong, mọi điện thoại nhân viên tự đăng xuất trong vài giây và phải nhập mật khẩu mới.</p>
+          <input id="newPass" class="in" inputmode="numeric" maxlength="20" placeholder="Mật khẩu mới (ít nhất 4 ký tự)">
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <button class="btn" id="genPass" style="flex:1">Tạo 6 số</button>
+            <button class="btn dark" id="rotate" style="flex:1">Đổi mật khẩu</button>
+          </div>
+          <div id="newPassShow" hidden><p class="muted">Mật khẩu mới để báo cho mọi người:</p><div class="newpass num" id="newPassVal"></div></div>
+          <p class="muted" id="rotatedAt"></p>
+        </div>
+
+        <h2>Tên quán trên tem</h2>
+        <div class="card"><input id="shopInput" class="in" maxlength="24"><button class="btn full" id="saveShop" style="margin-top:10px">Lưu tên quán</button></div>
       </div>
-      <h2>Vị sốt</h2>
-      <div id="mFlav"></div>
-      <button class="btn" data-add="flavor">+ Thêm vị</button>
-      <h2>Topping / thêm bớt (giá cộng thêm)</h2>
-      <div id="mTop"></div>
-      <button class="btn" data-add="topping">+ Thêm topping</button>
-      <h2>Tên quán trên tem</h2>
-      <input id="mShop" class="in" maxlength="24">
-      <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
-        <button id="mSave" class="btn dark">Lưu menu</button>
-        <button id="logout" class="btn red">Đăng xuất</button>
-      </div>
-      <p class="muted">Tắt một món để ẩn khỏi màn Bán mà không mất số liệu cũ.</p>
+
+      <h2>Tài khoản</h2>
+      <div class="card"><p id="whoami" class="muted" style="margin-top:0"></p><button id="logout" class="btn red full">Đăng xuất máy này</button></div>
     </section>
   </main>
 
-  <div id="bar" class="bar">
-    <div class="sum"><b id="total">0đ</b><span id="sumText">Chọn vị sốt</span></div>
-    <button id="sellBtn" class="sell" disabled>Bán · In tem</button>
-  </div>
-
   <nav>
-    <button data-tab="sell" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M8 13h8M12 9v8"/></svg>Bán</button>
-    <button data-tab="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Đơn</button>
-    <button data-tab="report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Doanh thu</button>
-    <button data-tab="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu</button>
+    <button data-tab="print" class="on"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>In tem</button>
+    <button data-tab="report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Báo cáo</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
   </nav>
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Hoàn tác</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const SB_URL = 'https://pvlnjonjqpamjvsfcujf.supabase.co';
 const SB_KEY = 'sb_publishable_mNDMVCiqiu-LGZaE-3yRKg_luhV10fW';
+const STAFF_EMAIL = 'quan@kimocheese.vn';
+const LOGIN_KEY = 'kimo_login_at';
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = v => (Number(v) || 0).toLocaleString('vi-VN') + 'đ';
-const todayVN = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-const hhmm = iso => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
+const TZ = 'Asia/Ho_Chi_Minh';
+const isoVN = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
+const hhmm = iso => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-let settings = { shop_name: 'KIMOCHEESE', base_price: 40000, mix_price: 50000 };
-let menu = [];
-let picked = [];        // tên vị theo thứ tự chọn
-let tops = new Set();   // id topping
-let tab = 'sell';
+let products = {};          // code -> product
+let settings = {};
+let role = 'staff';
+let qty = 1;
+let tab = 'print';
 let busy = false;
-let timer = null;
+let timers = [];
+let grain = 'day';
 
-function toast(msg, bad) {
+// ---------- Thông báo + hoàn tác ----------
+let toastTimer = null, undoFn = null;
+function toast(msg, opts = {}) {
   const t = $('toast');
-  t.textContent = msg;
-  t.className = 'toast' + (bad ? ' bad' : '');
-  t.style.display = 'block';
-  clearTimeout(toast.h);
-  toast.h = setTimeout(() => t.style.display = 'none', bad ? 4000 : 2200);
+  $('toastMsg').textContent = msg;
+  t.className = 'toast' + (opts.bad ? ' bad' : '');
+  undoFn = opts.undo || null;
+  $('toastBtn').hidden = !undoFn;
+  t.style.display = 'flex';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; undoFn = null; }, opts.undo ? 7000 : (opts.bad ? 4500 : 2500));
 }
+$('toastBtn').addEventListener('click', async () => {
+  const fn = undoFn; undoFn = null; $('toast').style.display = 'none';
+  if (fn) await fn();
+});
 
 // ---------- Đăng nhập ----------
+let adminMode = false;
+$('lMode').addEventListener('click', () => {
+  adminMode = !adminMode;
+  $('lEmail').hidden = !adminMode;
+  $('lMode').textContent = adminMode ? 'Đăng nhập bằng mật khẩu quán' : 'Đăng nhập tài khoản quản lý';
+  $('lHint').textContent = adminMode ? 'Đăng nhập tài khoản quản lý.' : 'Nhập mật khẩu của quán để bắt đầu in tem.';
+  $('lPass').inputMode = adminMode ? 'text' : 'numeric';
+});
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('lErr').textContent = '';
+  const email = adminMode ? $('lEmail').value.trim() : STAFF_EMAIL;
+  const { error } = await sb.auth.signInWithPassword({ email, password: $('lPass').value });
+  if (error) { $('lErr').textContent = 'Sai mật khẩu. Hỏi quản lý mật khẩu mới nhất.'; return; }
+  store.set(LOGIN_KEY, new Date().toISOString());
+  $('lPass').value = '';
+  showApp();
+});
+$('logout').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); showLogin(); });
+
+function showLogin(msg) {
+  timers.forEach(clearInterval); timers = [];
+  $('app').hidden = true; $('loginView').hidden = false;
+  if (msg) $('lErr').textContent = msg;
+}
+
+async function showApp() {
+  $('loginView').hidden = true; $('app').hidden = false;
+  if (!store.get(LOGIN_KEY)) store.set(LOGIN_KEY, new Date().toISOString());
+  const r = await sb.rpc('my_role');
+  if (r.error || !r.data) { await sb.auth.signOut({ scope: 'local' }); showLogin('Tài khoản này chưa được cấp quyền.'); return; }
+  role = r.data;
+  $('adminBox').hidden = role !== 'admin';
+  const { data: { user } } = await sb.auth.getUser();
+  $('whoami').textContent = (role === 'admin' ? 'Quản lý: ' : 'Nhân viên quán: ') + (user?.email || '');
+  await loadConfig();
+  renderProducts();
+  refreshAll();
+  timers.forEach(clearInterval);
+  timers = [setInterval(() => { if (!document.hidden) refreshAll(); }, 5000)];
+}
+
 async function boot() {
   const { data } = await sb.auth.getSession();
   if (data.session) showApp(); else showLogin();
 }
-function showLogin() { $('app').hidden = true; $('loginView').hidden = false; stopPolling(); }
-async function showApp() {
-  $('loginView').hidden = true; $('app').hidden = false;
-  await loadMenu();
-  renderSell();
-  refreshPrinter();
-  startPolling();
-}
-$('loginForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  $('lErr').textContent = '';
-  const { error } = await sb.auth.signInWithPassword({ email: $('lEmail').value.trim(), password: $('lPass').value });
-  if (error) { $('lErr').textContent = 'Sai email hoặc mật khẩu'; return; }
-  showApp();
-});
-$('logout').addEventListener('click', async () => { await sb.auth.signOut(); showLogin(); });
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && !$('app').hidden) showLogin('Phiên đăng nhập đã hết. Đăng nhập lại.'); });
 
-// ---------- Menu ----------
-async function loadMenu() {
-  const [s, m] = await Promise.all([
-    sb.from('shop_settings').select('*').eq('id', 1).single(),
-    sb.from('menu_items').select('*').order('kind').order('sort').order('id')
+// ---------- Cấu hình ----------
+async function loadConfig() {
+  const [p, s] = await Promise.all([
+    sb.from('products').select('*').order('sort'),
+    sb.from('shop_settings').select('*').eq('id', 1).single()
   ]);
-  if (s.error || m.error) { toast('Không tải được menu: ' + (s.error || m.error).message, true); return; }
-  settings = s.data; menu = m.data;
+  if (p.error || s.error) { toast('Không tải được cấu hình: ' + (p.error || s.error).message, { bad: true }); return; }
+  products = Object.fromEntries(p.data.map(x => [x.code, x]));
+  settings = s.data;
   $('shopName').textContent = settings.shop_name;
 }
 
-function renderSell() {
-  const fl = menu.filter(x => x.kind === 'flavor' && x.active);
-  picked = picked.filter(n => fl.some(f => f.name === n));
-  $('flavors').innerHTML = fl.map(f => {
-    const i = picked.indexOf(f.name);
-    return `<button class="flav${i >= 0 ? ' on' : ''}" data-f="${esc(f.name)}"><span class="n">${i + 1}</span>${esc(f.name)}${f.price ? `<small>+${money(f.price)}</small>` : ''}</button>`;
+// Đổi mật khẩu → mọi máy nhân viên tự đăng xuất
+async function checkRotation() {
+  if (role === 'admin') return;
+  const { data } = await sb.from('shop_settings').select('password_rotated_at').eq('id', 1).maybeSingle();
+  const loginAt = store.get(LOGIN_KEY);
+  if (data && loginAt && new Date(data.password_rotated_at) > new Date(loginAt)) {
+    await sb.auth.signOut({ scope: 'local' });
+    showLogin('Mật khẩu quán đã đổi. Nhập mật khẩu mới.');
+  }
+}
+
+// ---------- In tem ----------
+function renderProducts() {
+  const b = products.bowl, t5 = products.top5, t10 = products.top10;
+  if (b) { $('bowlName').textContent = b.name; $('bowlPrice').textContent = money(b.price); }
+  if (t5) { $('top5Name').textContent = t5.name; $('top5Price').textContent = money(t5.price); }
+  if (t10) { $('top10Name').textContent = t10.name; $('top10Price').textContent = money(t10.price); }
+  $('goTop5').disabled = !t5?.active;
+  $('goTop10').disabled = !t10?.active;
+  setQty(qty);
+}
+function setQty(n) {
+  qty = Math.max(1, Math.min(100, n));
+  $('qty').textContent = qty;
+  document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', Number(b.dataset.q) === qty));
+  const price = products.bowl?.price || 0;
+  $('goBowl').textContent = `In ${qty} tem · ${money(price * qty)}`;
+  $('goBowl').disabled = busy || !products.bowl?.active;
+}
+$('minus').addEventListener('click', () => setQty(qty - 1));
+$('plus').addEventListener('click', () => setQty(qty + 1));
+$('presets').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) setQty(Number(b.dataset.q)); });
+
+async function sell(code, n) {
+  if (busy) return;
+  busy = true; setQty(qty);
+  const p = products[code];
+  const { data, error } = await sb.rpc('create_sale', { p_code: code, p_qty: n });
+  busy = false; setQty(qty);
+  if (error) { toast('Chưa in được: ' + error.message, { bad: true }); return; }
+  const first = data[0].order_no, last = data.at(-1).order_no, batch = data[0].batch_id;
+  const nums = first === last ? `#${first}` : `#${first}–#${last}`;
+  toast(`Đã gửi in ${n} tem ${p.name} (${nums})`, { undo: () => cancelBatch(batch, true) });
+  if (navigator.vibrate) navigator.vibrate(30);
+  refreshAll();
+}
+$('goBowl').addEventListener('click', () => sell('bowl', qty).then(() => setQty(1)));
+$('goTop5').addEventListener('click', () => sell('top5', 1));
+$('goTop10').addEventListener('click', () => sell('top10', 1));
+
+async function cancelBatch(batch, fromUndo) {
+  const { error } = await sb.from('orders').update({ status: 'cancelled', cancelled_at: new Date().toISOString() })
+    .eq('batch_id', batch).eq('status', 'paid');
+  toast(error ? error.message : (fromUndo ? 'Đã hoàn tác, không tính tiền' : 'Đã hủy, không tính tiền'), { bad: !!error });
+  refreshAll();
+}
+async function reprintBatch(batch) {
+  const { error } = await sb.from('orders').update({ print_status: 'pending' }).eq('batch_id', batch).eq('status', 'paid');
+  toast(error ? error.message : 'Đã gửi in lại', { bad: !!error });
+  refreshAll();
+}
+
+async function loadToday() {
+  const { data, error } = await sb.from('orders')
+    .select('id,order_no,created_at,title,total,status,print_status,print_error,product_code,batch_id')
+    .eq('order_day', isoVN()).order('id', { ascending: false }).limit(1000);
+  if (error) return null;
+  return data;
+}
+
+function renderToday(list) {
+  const paid = list.filter(o => o.status === 'paid');
+  const bowls = paid.filter(o => o.product_code === 'bowl').length;
+  const tops = paid.length - bowls;
+  const rev = paid.reduce((s, o) => s + o.total, 0);
+  $('today').innerHTML = `Hôm nay: <b class="num">${bowls}</b> tô · <b class="num">${tops}</b> topping · <b class="num">${money(rev)}</b>`;
+
+  // gom theo lần in (batch)
+  const groups = [];
+  const byId = new Map();
+  for (const o of list) {
+    const k = o.batch_id || ('o' + o.id);
+    if (!byId.has(k)) { const g = { key: k, batch: o.batch_id, items: [] }; byId.set(k, g); groups.push(g); }
+    byId.get(k).items.push(o);
+  }
+  const html = groups.slice(0, 15).map(g => {
+    const it = g.items, o = it[0], n = it.length;
+    const nos = it.map(x => x.order_no), lo = Math.min(...nos), hi = Math.max(...nos);
+    const cancelled = it.every(x => x.status === 'cancelled');
+    const printed = it.filter(x => x.print_status === 'printed').length;
+    const failed = it.find(x => x.print_status === 'failed');
+    const badge = cancelled ? '<span class="badge">Đã hủy</span>'
+      : failed ? '<span class="badge bad">In lỗi</span>'
+      : printed === n ? '<span class="badge ok">Đã in</span>'
+      : `<span class="badge p">Chờ in ${printed}/${n}</span>`;
+    return `<div class="card batch${cancelled ? ' x' : ''}">
+      <div><div class="t">${n > 1 ? n + ' × ' : ''}${esc(o.title)}</div>
+        <div class="d num">${lo === hi ? '#' + lo : '#' + lo + '–#' + hi} · ${hhmm(it.at(-1).created_at)}</div>
+        ${failed && !cancelled ? `<div class="d" style="color:var(--bad)">${esc(failed.print_error || '')}</div>` : ''}</div>
+      <div class="r"><b class="num">${money(it.filter(x => x.status === 'paid').reduce((s, x) => s + x.total, 0))}</b><div>${badge}</div></div>
+      ${!cancelled && g.batch ? `<div class="acts"><button class="btn" data-reprint="${esc(g.batch)}">In lại</button><button class="btn red" data-cancel="${esc(g.batch)}">Hủy tem</button></div>` : ''}
+    </div>`;
   }).join('');
-  const tp = menu.filter(x => x.kind === 'topping' && x.active);
-  $('toppings').innerHTML = tp.map(t =>
-    `<button class="chip${tops.has(t.id) ? ' on' : ''}" data-t="${t.id}">${esc(t.name)}${t.price ? `<em>+${money(t.price)}</em>` : ''}</button>`
-  ).join('');
-  updateTotal();
+  $('recent').innerHTML = html || '<p class="muted">Chưa in tem nào hôm nay.</p>';
 }
 
-function currentOrder() {
-  const fl = menu.filter(x => x.kind === 'flavor');
-  const tp = menu.filter(x => x.kind === 'topping' && tops.has(x.id));
-  const isMix = picked.length === 2;
-  const flavorExtra = picked.reduce((s, n) => s + (fl.find(f => f.name === n)?.price || 0), 0);
-  const total = (isMix ? settings.mix_price : settings.base_price) + flavorExtra + tp.reduce((s, t) => s + t.price, 0);
-  const title = 'Tô trái cây · ' + (isMix ? 'Mix ' + picked.join(' + ') : (picked[0] || ''));
-  const note = $('note').value.trim();
-  const detail = [...tp.map(t => t.name), note].filter(Boolean).join(', ');
-  return { isMix, total, title, detail, note, toppings: tp.map(t => ({ name: t.name, price: t.price })) };
-}
-
-function updateTotal() {
-  const btn = $('sellBtn');
-  if (!picked.length) { $('total').textContent = money(0); $('sumText').textContent = 'Chọn vị sốt'; btn.disabled = true; return; }
-  const o = currentOrder();
-  $('total').textContent = money(o.total);
-  $('sumText').textContent = (o.isMix ? 'Mix ' + picked.join(' + ') : picked[0]) + (o.detail ? ' · ' + o.detail : '');
-  btn.disabled = busy;
-}
-
-$('flavors').addEventListener('click', e => {
-  const b = e.target.closest('[data-f]'); if (!b) return;
-  const n = b.dataset.f, i = picked.indexOf(n);
-  if (i >= 0) picked.splice(i, 1);
-  else { picked.push(n); if (picked.length > 2) picked.shift(); }
-  renderSell();
-});
-$('toppings').addEventListener('click', e => {
-  const b = e.target.closest('[data-t]'); if (!b) return;
-  const id = Number(b.dataset.t);
-  tops.has(id) ? tops.delete(id) : tops.add(id);
-  renderSell();
-});
-$('note').addEventListener('input', updateTotal);
-
-$('sellBtn').addEventListener('click', async () => {
-  if (!picked.length || busy) return;
-  busy = true; $('sellBtn').disabled = true; $('sellBtn').textContent = 'Đang gửi…';
-  const o = currentOrder();
-  const { data, error } = await sb.from('orders').insert({
-    flavors: picked, toppings: o.toppings, note: o.note || null,
-    title: o.title, detail: o.detail || null, total: o.total
-  }).select('order_no').single();
-  busy = false; $('sellBtn').textContent = 'Bán · In tem';
-  if (error) { toast('Chưa bán được: ' + error.message, true); updateTotal(); return; }
-  toast(`Đã bán #${data.order_no} · ${money(o.total)} · đang in tem`);
-  picked = []; tops.clear(); $('note').value = '';
-  renderSell();
+$('recent').addEventListener('click', e => {
+  const rp = e.target.closest('[data-reprint]'), cc = e.target.closest('[data-cancel]');
+  if (rp) reprintBatch(rp.dataset.reprint);
+  if (cc) {
+    if (!cc.classList.contains('arm')) {
+      cc.classList.add('arm'); cc.textContent = 'Bấm lần nữa để hủy';
+      setTimeout(() => { cc.classList.remove('arm'); cc.textContent = 'Hủy tem'; }, 3000);
+      return;
+    }
+    cancelBatch(cc.dataset.cancel, false);
+  }
 });
 
 // ---------- Máy in ----------
 async function refreshPrinter() {
   const { data } = await sb.from('printer_status').select('*').eq('id', 1).maybeSingle();
   const dot = $('pDot'), txt = $('pText');
-  if (!data || !data.last_seen) { dot.className = 'dot bad'; txt.textContent = 'Máy POS chưa kết nối'; return; }
-  const age = (Date.now() - new Date(data.last_seen)) / 1000;
-  if (age > 45) { dot.className = 'dot bad'; txt.textContent = 'Máy POS mất kết nối'; }
-  else if (!data.printer_ok) { dot.className = 'dot warn'; txt.textContent = data.last_error || 'Máy in lỗi'; }
-  else { dot.className = 'dot ok'; txt.textContent = 'Máy in sẵn sàng'; }
-}
-
-// ---------- Đơn hôm nay ----------
-const badge = o => o.status === 'cancelled' ? '<span class="badge">Đã hủy</span>'
-  : o.print_status === 'printed' ? '<span class="badge ok">Đã in</span>'
-  : o.print_status === 'failed' ? '<span class="badge bad">In lỗi</span>'
-  : '<span class="badge p">Chờ in</span>';
-
-async function loadOrders() {
-  const { data, error } = await sb.from('orders').select('*').eq('order_day', todayVN()).order('id', { ascending: false });
-  if (error) { $('orders').innerHTML = `<p class="err">${esc(error.message)}</p>`; return []; }
-  return data;
-}
-async function renderOrders() {
-  const list = await loadOrders();
-  const paid = list.filter(o => o.status === 'paid');
-  $('ordersHead').textContent = `Đơn hôm nay · ${paid.length} tô · ${money(paid.reduce((s, o) => s + o.total, 0))}`;
-  $('orders').innerHTML = list.length ? list.map(o => `
-    <div class="card ord${o.status === 'cancelled' ? ' x' : ''}">
-      <div class="no">#${o.order_no}</div>
-      <div><div class="t">${esc(o.title)}</div>${o.detail ? `<div class="d">+ ${esc(o.detail)}</div>` : ''}${o.print_status === 'failed' && o.print_error ? `<div class="d" style="color:var(--bad)">${esc(o.print_error)}</div>` : ''}</div>
-      <div class="r"><b>${money(o.total)}</b><div class="muted">${hhmm(o.created_at)}</div>${badge(o)}</div>
-      ${o.status === 'paid' ? `<div class="acts"><button class="btn" data-reprint="${o.id}">In lại tem</button><button class="btn red" data-cancel="${o.id}">Hủy đơn</button></div>` : ''}
-    </div>`).join('') : '<p class="muted">Chưa có đơn nào hôm nay.</p>';
-}
-$('orders').addEventListener('click', async e => {
-  const rp = e.target.closest('[data-reprint]'), cc = e.target.closest('[data-cancel]');
-  if (rp) {
-    const { error } = await sb.from('orders').update({ print_status: 'pending' }).eq('id', rp.dataset.reprint);
-    toast(error ? error.message : 'Đã gửi in lại', !!error); renderOrders();
+  let state = 'bad', label = 'Máy in chưa kết nối', detail = 'Thiết bị in ở quầy chưa từng kết nối.';
+  if (data && data.last_seen) {
+    const age = Math.round((Date.now() - new Date(data.last_seen)) / 1000);
+    if (age > 45) { label = 'Máy in mất kết nối'; detail = `Lần cuối thấy máy in: ${hhmm(data.last_seen)}. Kiểm tra nguồn và WiFi của bộ in ở quầy.`; }
+    else if (!data.printer_ok) { state = 'warn'; label = 'Máy in lỗi'; detail = data.last_error || 'Máy in báo lỗi.'; }
+    else { state = 'ok'; label = 'Máy in sẵn sàng'; detail = `Kết nối tốt, cập nhật ${age} giây trước. Phiên bản ${data.app_version || '?'}.`; }
   }
-  if (cc) {
-    if (!cc.classList.contains('arm')) { cc.classList.add('arm'); cc.textContent = 'Bấm lần nữa để hủy'; setTimeout(() => { cc.classList.remove('arm'); cc.textContent = 'Hủy đơn'; }, 3000); return; }
-    const { error } = await sb.from('orders').update({ status: 'cancelled', cancelled_at: new Date().toISOString() }).eq('id', cc.dataset.cancel);
-    toast(error ? error.message : 'Đã hủy đơn', !!error); renderOrders();
-  }
-});
+  dot.className = 'dot ' + state; txt.textContent = label; $('sPrinter').textContent = detail;
+}
 
-// ---------- Doanh thu ----------
+async function refreshAll() {
+  refreshPrinter();
+  checkRotation();
+  const list = await loadToday();
+  if (list) renderToday(list);
+  if (tab === 'report') renderReport();
+}
+
+// ---------- Báo cáo ----------
+function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function defaultRange(g) {
+  const to = isoVN();
+  if (g === 'day') return [addDays(to, -13), to];
+  if (g === 'week') return [addDays(to, -7 * 11 - ((new Date(to + 'T00:00:00Z').getUTCDay() + 6) % 7)), to];
+  if (g === 'month') { const d = new Date(to + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 11, 1); return [d.toISOString().slice(0, 10), to]; }
+  return [`${Number(to.slice(0, 4)) - 4}-01-01`, to];
+}
+function periodLabel(iso, g) {
+  const [y, m, d] = iso.split('-');
+  if (g === 'day') { const wd = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'].at(new Date(iso + 'T00:00:00Z').getUTCDay()); return `${wd} ${d}/${m}`; }
+  if (g === 'week') { const end = addDays(iso, 6).split('-'); return `Tuần ${d}/${m} – ${end[2]}/${end[1]}`; }
+  if (g === 'month') return `Tháng ${Number(m)}/${y}`;
+  return `Năm ${y}`;
+}
+function setGrain(g) {
+  grain = g;
+  document.querySelectorAll('#grain button').forEach(b => b.classList.toggle('on', b.dataset.g === g));
+  const [f, t] = defaultRange(g);
+  $('rFrom').value = f; $('rTo').value = t;
+  renderReport();
+}
+$('grain').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) setGrain(b.dataset.g); });
+$('rFrom').addEventListener('change', renderReport);
+$('rTo').addEventListener('change', renderReport);
+
 async function renderReport() {
-  const [today, days] = await Promise.all([
-    loadOrders(),
-    sb.from('daily_revenue').select('*').order('order_day', { ascending: false }).limit(14)
-  ]);
-  const paid = today.filter(o => o.status === 'paid');
-  $('rBowls').textContent = paid.length;
-  $('rRev').textContent = money(paid.reduce((s, o) => s + o.total, 0));
-  const count = {};
-  paid.forEach(o => (o.flavors.length === 2 ? ['Mix ' + o.flavors.join(' + ')] : o.flavors).forEach(f => count[f] = (count[f] || 0) + 1));
-  const rows = Object.entries(count).sort((a, b) => b[1] - a[1]);
-  $('rFlav').innerHTML = rows.length ? rows.map(([f, n]) => `<tr><td>${esc(f)}</td><td class="n">${n} tô</td></tr>`).join('') : '<tr><td class="muted">Chưa bán tô nào</td></tr>';
-  const d = days.data || [];
-  $('rDays').innerHTML = d.length ? d.map(r => {
-    const [y, m, dd] = r.order_day.split('-');
-    return `<tr><td>${dd}/${m}</td><td class="n">${r.bowls}</td><td class="n">${money(r.revenue)}</td></tr>`;
-  }).join('') : '<tr><td colspan="3" class="muted">Chưa có số liệu</td></tr>';
+  const from = $('rFrom').value, to = $('rTo').value;
+  if (!from || !to) return;
+  const { data, error } = await sb.rpc('revenue_report', { p_from: from, p_to: to, p_grain: grain });
+  if (error) { $('rRows').innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
+  const tot = data.reduce((a, r) => ({ rev: a.rev + Number(r.revenue), b: a.b + Number(r.bowls), t: a.t + Number(r.top5) + Number(r.top10) }), { rev: 0, b: 0, t: 0 });
+  const [fy, fm, fd] = from.split('-'), [ty, tm, td] = to.split('-');
+  $('kRev').textContent = money(tot.rev);
+  $('kRange').textContent = `doanh thu ${fd}/${fm}/${fy} – ${td}/${tm}/${ty}`;
+  $('kBowl').textContent = tot.b.toLocaleString('vi-VN');
+  $('kTop').textContent = tot.t.toLocaleString('vi-VN');
+  $('rHead').textContent = { day: 'Theo ngày', week: 'Theo tuần', month: 'Theo tháng', year: 'Theo năm' }[grain];
+  const max = Math.max(1, ...data.map(r => Number(r.revenue)));
+  $('rRows').innerHTML = data.length ? data.map(r => `
+    <div class="prow">
+      <div class="h"><span>${esc(periodLabel(r.period, grain))}</span><span class="num">${money(r.revenue)}</span></div>
+      <div class="bar"><i style="width:${(Number(r.revenue) / max * 100).toFixed(1)}%"></i></div>
+      <div class="s num">${r.bowls} tô · ${r.top5} topping 5k · ${r.top10} topping 10k${Number(r.cancelled) ? ` · ${r.cancelled} tem hủy` : ''}</div>
+    </div>`).join('') : '<p class="muted">Chưa có số liệu trong khoảng này.</p>';
 }
 
-// ---------- Sửa menu ----------
-function renderMenuEdit() {
-  $('mBase').value = settings.base_price; $('mMix').value = settings.mix_price; $('mShop').value = settings.shop_name;
-  const row = x => `<div class="row" data-id="${x.id ?? ''}" data-kind="${x.kind}">
-      <input class="in" data-k="name" value="${esc(x.name)}" placeholder="Tên">
-      <input class="in price" data-k="price" inputmode="numeric" value="${x.price}">
-      <button class="sw${x.active ? ' on' : ''}" data-k="active" aria-label="Bật/tắt"></button></div>`;
-  $('mFlav').innerHTML = menu.filter(x => x.kind === 'flavor').map(row).join('');
-  $('mTop').innerHTML = menu.filter(x => x.kind === 'topping').map(row).join('');
+// ---------- Cài đặt (quản lý) ----------
+function renderAdmin() {
+  if (role !== 'admin') return;
+  $('priceBox').innerHTML = ['bowl', 'top5', 'top10'].filter(c => products[c]).map(c => {
+    const p = products[c];
+    return `<div class="field" data-code="${c}"><label>${esc(p.name)}</label>
+      <input class="in" data-k="price" inputmode="numeric" value="${p.price}"><button class="sw${p.active ? ' on' : ''}" aria-label="Bật/tắt ${esc(p.name)}"></button></div>`;
+  }).join('');
+  $('shopInput').value = settings.shop_name || '';
+  $('rotatedAt').textContent = settings.password_rotated_at ? 'Lần đổi gần nhất: ' + new Date(settings.password_rotated_at).toLocaleString('vi-VN', { timeZone: TZ }) : '';
 }
-document.querySelector('#v-menu').addEventListener('click', e => {
-  const sw = e.target.closest('.sw'); if (sw) sw.classList.toggle('on');
-  const add = e.target.closest('[data-add]');
-  if (add) {
-    const kind = add.dataset.add;
-    const box = kind === 'flavor' ? $('mFlav') : $('mTop');
-    box.insertAdjacentHTML('beforeend', `<div class="row" data-id="" data-kind="${kind}">
-      <input class="in" data-k="name" placeholder="Tên"><input class="in price" data-k="price" inputmode="numeric" value="0">
-      <button class="sw on" data-k="active" aria-label="Bật/tắt"></button></div>`);
-    box.lastElementChild.querySelector('input').focus();
-  }
-});
+$('priceBox').addEventListener('click', e => { const sw = e.target.closest('.sw'); if (sw) sw.classList.toggle('on'); });
 const num = v => Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0);
-$('mSave').addEventListener('click', async () => {
-  const s = await sb.from('shop_settings').update({
-    base_price: num($('mBase').value), mix_price: num($('mMix').value),
-    shop_name: $('mShop').value.trim() || 'KIMOCHEESE', updated_at: new Date().toISOString()
-  }).eq('id', 1);
-  if (s.error) { toast(s.error.message, true); return; }
-  const rows = [...document.querySelectorAll('#mFlav .row, #mTop .row')];
-  let sort = 0;
-  for (const r of rows) {
-    const name = r.querySelector('[data-k=name]').value.trim();
-    if (!name) continue;
-    const item = { kind: r.dataset.kind, name, price: num(r.querySelector('[data-k=price]').value),
-      active: r.querySelector('.sw').classList.contains('on'), sort: ++sort };
-    const q = r.dataset.id ? sb.from('menu_items').update(item).eq('id', r.dataset.id) : sb.from('menu_items').insert(item);
-    const { error } = await q;
-    if (error) { toast(error.message, true); return; }
+$('savePrices').addEventListener('click', async () => {
+  for (const row of document.querySelectorAll('#priceBox .field')) {
+    const { error } = await sb.from('products').update({
+      price: num(row.querySelector('[data-k=price]').value),
+      active: row.querySelector('.sw').classList.contains('on'),
+      updated_at: new Date().toISOString()
+    }).eq('code', row.dataset.code);
+    if (error) { toast(error.message, { bad: true }); return; }
   }
-  await loadMenu(); renderMenuEdit(); renderSell();
-  toast('Đã lưu menu');
+  await loadConfig(); renderProducts(); renderAdmin();
+  toast('Đã lưu giá. Giá mới áp dụng cho tem in từ bây giờ.');
+});
+$('saveShop').addEventListener('click', async () => {
+  const { error } = await sb.from('shop_settings').update({ shop_name: $('shopInput').value.trim() || 'KIMOCHEESE', updated_at: new Date().toISOString() }).eq('id', 1);
+  if (error) { toast(error.message, { bad: true }); return; }
+  await loadConfig(); renderAdmin(); toast('Đã lưu tên quán');
+});
+$('genPass').addEventListener('click', () => {
+  const a = new Uint32Array(1); crypto.getRandomValues(a);
+  $('newPass').value = String(a[0] % 1000000).padStart(6, '0');
+});
+let rotateArmed = false;
+$('rotate').addEventListener('click', async () => {
+  const pw = $('newPass').value.trim();
+  if (pw.length < 4) { toast('Mật khẩu tối thiểu 4 ký tự', { bad: true }); return; }
+  if (!rotateArmed) {
+    rotateArmed = true; $('rotate').textContent = 'Bấm lần nữa để đổi';
+    setTimeout(() => { rotateArmed = false; $('rotate').textContent = 'Đổi mật khẩu'; }, 4000);
+    return;
+  }
+  rotateArmed = false; $('rotate').textContent = 'Đổi mật khẩu';
+  const { error } = await sb.rpc('rotate_staff_password', { p_new: pw });
+  if (error) { toast(error.message, { bad: true }); return; }
+  $('newPassVal').textContent = pw; $('newPassShow').hidden = false; $('newPass').value = '';
+  await loadConfig(); renderAdmin();
+  toast('Đã đổi. Mọi máy nhân viên sẽ phải đăng nhập lại.');
 });
 
-// ---------- Tab + làm mới ----------
+// ---------- Tab ----------
 document.querySelector('nav').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
   tab = b.dataset.tab;
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
-  $('bar').style.display = tab === 'sell' ? 'flex' : 'none';
-  if (tab === 'orders') renderOrders();
-  if (tab === 'report') renderReport();
-  if (tab === 'menu') renderMenuEdit();
+  if (tab === 'report') { if (!$('rFrom').value) setGrain(grain); else renderReport(); }
+  if (tab === 'settings') { refreshPrinter(); renderAdmin(); }
   window.scrollTo(0, 0);
 });
-
-function startPolling() {
-  stopPolling();
-  timer = setInterval(() => {
-    if (document.hidden) return;
-    refreshPrinter();
-    if (tab === 'orders') renderOrders();
-  }, 5000);
-}
-function stopPolling() { if (timer) clearInterval(timer); timer = null; }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) { refreshPrinter(); if (tab === 'orders') renderOrders(); } });
-sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') showLogin(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) refreshAll(); });
 
 boot();
 }
