@@ -3,6 +3,9 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "web/**"
+      - "README.md"
   workflow_dispatch:
 
 permissions:
@@ -31,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk kimocheese-printer.apk
-          TAG="v0.1.${GITHUB_RUN_NUMBER}"
+          TAG="v0.2.${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" kimocheese-printer.apk \
             --title "Bản $TAG" \
             --notes "Build tự động từ commit ${GITHUB_SHA::7}. Tải trên máy POS: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/kimocheese-printer.apk" \

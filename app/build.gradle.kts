@@ -12,7 +12,7 @@ android {
         minSdk = 25          // Máy POS iPOS iAP200 chạy Android 7.1.2
         targetSdk = 34
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "0.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        versionName = "0.2.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
     }
 
     // Dùng 1 keystore cố định để bản mới cài đè được bản cũ (không phải gỡ app).
