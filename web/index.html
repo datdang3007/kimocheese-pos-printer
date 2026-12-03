@@ -206,6 +206,39 @@ input.qty:focus{outline:2px solid var(--main);background:#fff}
 @keyframes throb{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .mini{height:6px;border-radius:3px;background:#e5e5ea;margin-top:8px;overflow:hidden;max-width:220px}
 .mini i{display:block;height:100%;background:#007aff;border-radius:3px;transition:width .4s ease}
+/* Báo cáo kiểu lật kỳ */
+.pnav{display:flex;align-items:center;gap:8px;margin-top:12px}
+.pnav>button{flex:none;width:48px;height:56px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
+.pnav>button svg{width:22px;height:22px;stroke:#007aff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pnav>button:disabled svg{stroke:#c7c7cc}
+.plabel{position:relative;flex:1;min-height:56px;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.plabel .pl1{font-size:18px;font-weight:700}
+.plabel .pl2{font-size:13px;color:var(--mute)}
+.plabel input,.plabel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;-webkit-appearance:none;appearance:none}
+.kpi.rev{margin-top:12px}
+.delta{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;background:#f2f2f7;color:var(--mute)}
+.delta.up{background:#e5f9ea;color:#248a3d}.delta.down{background:#fff0ef;color:#d70015}
+.ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.ptiles .card{margin:0;padding:12px}
+.ptiles .kpi .lab{font-size:13px;gap:4px}.ptiles .kpi .lab svg{width:18px;height:18px}
+.ptiles .kpi b{font-size:clamp(24px,7vw,32px)}
+.chart{padding:12px 12px 10px}
+.cmax{font-size:13px;color:var(--mute);margin-bottom:8px}
+.cmax b{color:var(--ink)}
+.bars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:end;gap:3px;height:150px;border-bottom:1px solid #e5e5ea}
+.bars .col{height:100%;display:flex;align-items:flex-end;padding:0;border-radius:4px 4px 0 0}
+.bars .col i{display:block;width:100%;border-radius:4px 4px 0 0;background:#a8e6b8;min-height:0}
+.bars .col.top i,.bars .col.now i{background:#34c759}
+.bars .col.fut{background:repeating-linear-gradient(0deg,#f7f7f9 0 6px,#fff 6px 12px)}
+.bars .col:active i{background:#248a3d}
+.xlab{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin-top:4px;font-size:11px;color:var(--mute);text-align:center;white-space:nowrap}
+.xlab span{overflow:visible}
+button.prow{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;color:inherit}
+button.prow:last-child{border-bottom:0}
+.prow.tap .h span:first-child::after{content:"›";margin-left:6px;color:#c7c7cc;font-weight:400}
+.custom label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:10px}
+.custom input{display:block;width:100%;margin-top:4px;min-height:48px;border:0;border-radius:12px;background:var(--fill);padding:0 12px;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none;text-align:left}
+#customToggle{display:block;margin:14px auto 0;color:#007aff;text-decoration:none;font-weight:600}
 @media (prefers-reduced-motion:reduce){.prog .pbar i,.mini i{transition:none}.prog *,.prog .pic svg{animation:none!important}.prog.done .check path{stroke-dashoffset:0}.prog.printing .paper{transform:translateY(0)}.sw::after{transition:none}.tops .tem:active{transform:none}}
 </style>
 </head>
@@ -288,16 +321,44 @@ input.qty:focus{outline:2px solid var(--main);background:#fff}
       <div class="seg" id="grain">
         <button data-g="day" class="on">Ngày</button><button data-g="week">Tuần</button><button data-g="month">Tháng</button><button data-g="year">Năm</button>
       </div>
-      <div class="range">
-        <input type="date" id="rFrom" aria-label="Từ ngày"><span class="muted">đến</span><input type="date" id="rTo" aria-label="Đến ngày">
+      <div class="pnav">
+        <button id="pPrev" aria-label="Kỳ trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="plabel" id="pLabelWrap">
+          <span class="pl1" id="pLabel">Hôm nay</span><span class="pl2" id="pSub"></span>
+          <input type="date" id="pickDate" aria-label="Chọn ngày">
+          <input type="month" id="pickMonth" aria-label="Chọn tháng">
+          <select id="pickYear" aria-label="Chọn năm"></select>
+        </div>
+        <button id="pNext" aria-label="Kỳ sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <div class="kpis">
-        <div class="card wide kpi rev"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Doanh thu</span><b class="num" id="kRev">0đ</b><span class="sub" id="kRange"></span></div>
+
+      <div class="card kpi rev">
+        <span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Doanh thu</span>
+        <b class="num" id="kRev">0đ</b>
+        <span class="delta" id="kDelta"></span>
+      </div>
+      <div class="ptiles">
         <div class="card kpi"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 1.5-3 3-3M13 7c.5-1.5 2-2.5 3.5-2"/></svg>Tô</span><b class="num" id="kBowl">0</b></div>
-        <div class="card kpi"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Tem topping</span><b class="num" id="kTop">0</b></div>
+        <div class="card kpi"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Top 5k</span><b class="num" id="kT5">0</b></div>
+        <div class="card kpi"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Top 10k</span><b class="num" id="kT10">0</b></div>
       </div>
-      <h2 id="rHead">Theo ngày</h2>
+
+      <h2 id="cHead">Theo giờ</h2>
+      <div class="card chart">
+        <div class="cmax" id="cMax"></div>
+        <div class="bars" id="bars"></div>
+        <div class="xlab" id="xlab"></div>
+      </div>
+
+      <h2 id="rHead">Chi tiết</h2>
       <div class="card" id="rRows"><p class="muted">Đang tải…</p></div>
+
+      <button class="link" id="customToggle" type="button">Tùy chọn khoảng ngày</button>
+      <div class="card custom" id="customBox" hidden>
+        <label>Từ ngày<input type="date" id="rFrom"></label>
+        <label>Đến ngày<input type="date" id="rTo"></label>
+        <button class="btn dark full" id="customGo" type="button">Xem khoảng này</button>
+      </div>
     </section>
 
     <section id="v-settings" class="view">
@@ -652,53 +713,188 @@ async function refreshAll() {
   if (tab === 'report') renderReport();
 }
 
-// ---------- Báo cáo ----------
+// ---------- Báo cáo: lật kỳ Ngày / Tuần / Tháng / Năm ----------
+const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const ICON_BOWL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 1.5-3 3-3M13 7c.5-1.5 2-2.5 3.5-2"/></svg>', ICON_TAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>';
 function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
-function defaultRange(g) {
-  const to = isoVN();
-  if (g === 'day') return [addDays(to, -13), to];
-  if (g === 'week') return [addDays(to, -7 * 11 - ((new Date(to + 'T00:00:00Z').getUTCDay() + 6) % 7)), to];
-  if (g === 'month') { const d = new Date(to + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 11, 1); return [d.toISOString().slice(0, 10), to]; }
-  return [`${Number(to.slice(0, 4)) - 4}-01-01`, to];
+function addMonths(iso, n) { const d = new Date(iso.slice(0, 7) + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); }
+function wday(iso) { return new Date(iso + 'T00:00:00Z').getUTCDay(); }
+function monday(iso) { return addDays(iso, -((wday(iso) + 6) % 7)); }
+function lastOfMonth(iso) { return addDays(addMonths(iso, 1), -1); }
+function dm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+function dmy(iso) { return dm(iso) + '/' + iso.slice(0, 4); }
+
+let anchor = null;           // một ngày nằm trong kỳ đang xem
+let custom = null;           // {from, to} khi dùng khoảng tùy chọn
+
+function period(g, a) {
+  if (g === 'day') return [a, a];
+  if (g === 'week') { const m = monday(a); return [m, addDays(m, 6)]; }
+  if (g === 'month') { const f = a.slice(0, 7) + '-01'; return [f, lastOfMonth(f)]; }
+  return [a.slice(0, 4) + '-01-01', a.slice(0, 4) + '-12-31'];
 }
-function periodLabel(iso, g) {
-  const [y, m, d] = iso.split('-');
-  if (g === 'day') { const wd = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'].at(new Date(iso + 'T00:00:00Z').getUTCDay()); return `${wd} ${d}/${m}`; }
-  if (g === 'week') { const end = addDays(iso, 6).split('-'); return `Tuần ${d}/${m} – ${end[2]}/${end[1]}`; }
-  if (g === 'month') return `Tháng ${Number(m)}/${y}`;
-  return `Năm ${y}`;
+function shift(g, a, n) {
+  if (g === 'day') return addDays(a, n);
+  if (g === 'week') return addDays(a, 7 * n);
+  if (g === 'month') return addMonths(a, n);
+  return (Number(a.slice(0, 4)) + n) + '-01-01';
 }
+function go(n) {            // lật kỳ; nếu quay về kỳ hiện tại thì neo vào hôm nay
+  if (custom) return;
+  anchor = shift(grain, anchor, n);
+  const [f, t] = period(grain, anchor), today = isoVN();
+  if (f <= today && today <= t) anchor = today;
+  renderReport();
+}
+function labelFor(g, a) {
+  const today = isoVN(), [f, t] = period(g, a);
+  if (g === 'day') {
+    const name = a === today ? 'Hôm nay' : a === addDays(today, -1) ? 'Hôm qua' : `${WD.at(wday(a))} ${dm(a)}`;
+    return [name, `${WD.at(wday(a))}, ${dmy(a)}`];
+  }
+  if (g === 'week') {
+    const cur = monday(today), name = f === cur ? 'Tuần này' : f === addDays(cur, -7) ? 'Tuần trước' : `Tuần ${dm(f)}`;
+    return [name, `${dm(f)} – ${dmy(t)}`];
+  }
+  if (g === 'month') {
+    const name = f.slice(0, 7) === today.slice(0, 7) ? 'Tháng này' : `Tháng ${Number(f.slice(5, 7))}/${f.slice(0, 4)}`;
+    return [name, `${dm(f)} – ${dmy(t)}`];
+  }
+  const y = f.slice(0, 4);
+  return [y === today.slice(0, 4) ? 'Năm nay' : `Năm ${y}`, `01/01 – 31/12/${y}`];
+}
+function prevName(g) { return { day: 'hôm trước', week: 'tuần trước', month: 'tháng trước', year: 'năm trước', custom: 'kỳ trước' }[g]; }
+
 function setGrain(g) {
-  grain = g;
+  grain = g; custom = null;
+  if (!anchor) anchor = isoVN();
   document.querySelectorAll('#grain button').forEach(b => b.classList.toggle('on', b.dataset.g === g));
-  const [f, t] = defaultRange(g);
-  $('rFrom').value = f; $('rTo').value = t;
   renderReport();
 }
 $('grain').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) setGrain(b.dataset.g); });
-$('rFrom').addEventListener('change', renderReport);
-$('rTo').addEventListener('change', renderReport);
+$('pPrev').addEventListener('click', () => go(-1));
+$('pNext').addEventListener('click', () => go(1));
+// chạm vào chữ ở giữa = mở bộ chọn ngày/tháng/năm của iPhone
+$('pickDate').addEventListener('change', e => { if (e.target.value) { anchor = e.target.value; custom = null; renderReport(); } });
+$('pickMonth').addEventListener('change', e => { if (e.target.value) { anchor = e.target.value + '-01'; custom = null; renderReport(); } });
+$('pickYear').addEventListener('change', e => { anchor = e.target.value + '-01-01'; custom = null; renderReport(); });
+$('customToggle').addEventListener('click', () => {
+  const box = $('customBox'); box.hidden = !box.hidden;
+  if (!box.hidden) { const [f, t] = custom ? [custom.from, custom.to] : period(grain, anchor || isoVN()); $('rFrom').value = f; $('rTo').value = t; }
+});
+$('customGo').addEventListener('click', () => {
+  let f = $('rFrom').value, t = $('rTo').value;
+  if (!f || !t) { toast('Chọn đủ 2 ngày', { bad: true }); return; }
+  if (f > t) [f, t] = [t, f];
+  custom = { from: f, to: t };
+  document.querySelectorAll('#grain button').forEach(b => b.classList.remove('on'));
+  renderReport();
+});
+
+function sumRows(rows) {
+  return rows.reduce((a, r) => ({ rev: a.rev + Number(r.revenue), b: a.b + Number(r.bowls), t5: a.t5 + Number(r.top5), t10: a.t10 + Number(r.top10), x: a.x + Number(r.cancelled) }), { rev: 0, b: 0, t5: 0, t10: 0, x: 0 });
+}
+const EMPTY = { revenue: 0, bowls: 0, top5: 0, top10: 0, cancelled: 0 };
+let reportSeq = 0;
 
 async function renderReport() {
-  const from = $('rFrom').value, to = $('rTo').value;
-  if (!from || !to) return;
-  const { data, error } = await sb.rpc('revenue_report', { p_from: from, p_to: to, p_grain: grain });
-  if (error) { $('rRows').innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
-  const tot = data.reduce((a, r) => ({ rev: a.rev + Number(r.revenue), b: a.b + Number(r.bowls), t: a.t + Number(r.top5) + Number(r.top10) }), { rev: 0, b: 0, t: 0 });
-  const [fy, fm, fd] = from.split('-'), [ty, tm, td] = to.split('-');
+  if (!anchor) anchor = isoVN();
+  const seq = ++reportSeq, today = isoVN();
+  let g = grain, from, to, prevFrom, prevTo, title, sub;
+  if (custom) {
+    g = 'custom'; from = custom.from; to = custom.to;
+    const len = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
+    prevTo = addDays(from, -1); prevFrom = addDays(from, -len);
+    title = 'Khoảng tùy chọn'; sub = `${dmy(from)} – ${dmy(to)}`;
+  } else {
+    [from, to] = period(g, anchor); [prevFrom, prevTo] = period(g, shift(g, anchor, -1));
+    [title, sub] = labelFor(g, anchor);
+  }
+  $('pLabel').textContent = title; $('pSub').textContent = sub;
+  $('pNext').disabled = !!custom || to >= today;
+  $('pPrev').disabled = !!custom;
+  // bộ chọn tương ứng mức đang xem
+  $('pickDate').hidden = !(g === 'day' || g === 'week'); $('pickMonth').hidden = g !== 'month'; $('pickYear').hidden = g !== 'year';
+  $('pickDate').value = anchor; $('pickDate').max = today; $('pickMonth').value = anchor.slice(0, 7); $('pickMonth').max = today.slice(0, 7);
+  const yNow = Number(today.slice(0, 4));
+  if (!$('pickYear').options.length) $('pickYear').innerHTML = Array.from({ length: 6 }, (_, i) => `<option value="${yNow - i}">${yNow - i}</option>`).join('');
+  $('pickYear').value = anchor.slice(0, 4);
+
+  // chuỗi số liệu cho biểu đồ
+  let buckets;
+  const longCustom = g === 'custom' && (Date.parse(to) - Date.parse(from)) / 864e5 > 62;
+  const [cur, prev] = await Promise.all([
+    g === 'day' ? sb.rpc('revenue_by_hour', { p_day: from })
+      : sb.rpc('revenue_report', { p_from: from, p_to: to, p_grain: (g === 'year' || longCustom) ? 'month' : 'day' }),
+    sb.rpc('revenue_report', { p_from: prevFrom, p_to: prevTo, p_grain: 'year' })
+  ]);
+  if (seq !== reportSeq) return;            // người dùng đã lật sang kỳ khác
+  if (cur.error) { $('rRows').innerHTML = `<p class="err">${esc(cur.error.message)}</p>`; return; }
+  const rows = cur.data || [];
+  if (g === 'day') {
+    const by = new Map(rows.map(r => [r.hour, r]));
+    buckets = Array.from({ length: 24 }, (_, h) => ({ key: h, label: String(h), tick: h % 3 === 0 ? `${h}h` : '', name: `${h}:00 – ${h + 1}:00`, ...EMPTY, ...(by.get(h) || {}), future: from === today && h > Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: TZ })) }));
+    $('cHead').textContent = 'Theo giờ'; $('rHead').textContent = 'Chi tiết theo giờ';
+  } else if (g === 'year' || longCustom) {
+    const by = new Map(rows.map(r => [r.period.slice(0, 7), r]));
+    const months = [];
+    for (let m = from.slice(0, 7) + '-01'; m <= to; m = addMonths(m, 1)) months.push(m);
+    buckets = months.map(m => ({ key: m, drill: 'month', label: m, tick: (longCustom ? `${Number(m.slice(5, 7))}/${m.slice(2, 4)}` : `T${Number(m.slice(5, 7))}`), name: `Tháng ${Number(m.slice(5, 7))}/${m.slice(0, 4)}`, ...EMPTY, ...(by.get(m.slice(0, 7)) || {}), future: m > today }));
+    $('cHead').textContent = 'Theo tháng'; $('rHead').textContent = 'Chi tiết theo tháng';
+  } else {
+    const by = new Map(rows.map(r => [r.period, r]));
+    const days = [];
+    for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
+    const showTick = d => g === 'week' || days.length <= 10 || [1, 5, 10, 15, 20, 25].includes(Number(d.slice(8, 10))) || d === to;
+    buckets = days.map(d => ({ key: d, drill: 'day', label: d, tick: showTick(d) ? (g === 'week' ? WD.at(wday(d)) : String(Number(d.slice(8, 10)))) : '', name: `${WD.at(wday(d))} ${dmy(d)}`, ...EMPTY, ...(by.get(d) || {}), future: d > today, isToday: d === today }));
+    $('cHead').textContent = 'Theo ngày'; $('rHead').textContent = 'Chi tiết theo ngày';
+  }
+
+  // tổng + so sánh kỳ trước
+  const tot = sumRows(buckets), ptot = sumRows(prev.data || []);
   $('kRev').textContent = money(tot.rev);
-  $('kRange').textContent = `${fd}/${fm}/${fy} – ${td}/${tm}/${ty}`;
   $('kBowl').textContent = tot.b.toLocaleString('vi-VN');
-  $('kTop').textContent = tot.t.toLocaleString('vi-VN');
-  $('rHead').textContent = { day: 'Theo ngày', week: 'Theo tuần', month: 'Theo tháng', year: 'Theo năm' }[grain];
-  const max = Math.max(1, ...data.map(r => Number(r.revenue)));
-  $('rRows').innerHTML = data.length ? data.map(r => `
-    <div class="prow">
-      <div class="h"><span>${esc(periodLabel(r.period, grain))}</span><span class="num money">${money(r.revenue)}</span></div>
-      <div class="bar"><i style="width:${(Number(r.revenue) / max * 100).toFixed(1)}%"></i></div>
-      <div class="s num"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 1.5-3 3-3M13 7c.5-1.5 2-2.5 3.5-2"/></svg> ${r.bowls} tô</span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg> ${r.top5} × 5k</span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg> ${r.top10} × 10k</span>${Number(r.cancelled) ? `<span class="ic x">${r.cancelled} hủy</span>` : ''}</div>
-    </div>`).join('') : '<p class="muted">Chưa có số liệu trong khoảng này.</p>';
+  $('kT5').textContent = tot.t5.toLocaleString('vi-VN');
+  $('kT10').textContent = tot.t10.toLocaleString('vi-VN');
+  const dEl = $('kDelta');
+  if (ptot.rev > 0) {
+    const pct = Math.round((tot.rev - ptot.rev) / ptot.rev * 100);
+    dEl.className = 'delta ' + (pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat');
+    dEl.textContent = `${pct > 0 ? '▲' : pct < 0 ? '▼' : '='} ${Math.abs(pct)}% so với ${prevName(g)} (${money(ptot.rev)})`;
+  } else { dEl.className = 'delta flat'; dEl.textContent = `${prevName(g)[0].toUpperCase() + prevName(g).slice(1)} chưa có doanh thu`; }
+
+  // biểu đồ cột (chạm cột để xem kỳ đó)
+  const max = Math.max(1, ...buckets.map(x => Number(x.revenue)));
+  const top = buckets.reduce((a, x) => Number(x.revenue) > Number(a.revenue) ? x : a, buckets[0]);
+  $('cMax').innerHTML = Number(top.revenue) > 0 ? `Cao nhất: <b>${esc(top.name)}</b> · <span class="money">${money(top.revenue)}</span>` : 'Chưa có doanh thu trong kỳ này';
+  $('bars').style.setProperty('--n', buckets.length);
+  $('bars').innerHTML = buckets.map((x, i) => {
+    const h = Number(x.revenue) / max * 100;
+    return `<button class="col${x.future ? ' fut' : ''}${x === top && Number(x.revenue) > 0 ? ' top' : ''}${x.isToday ? ' now' : ''}" data-i="${i}" aria-label="${esc(x.name)}: ${money(x.revenue)}"><i style="height:${Number(x.revenue) > 0 ? Math.max(h, 3).toFixed(1) : 0}%"></i></button>`;
+  }).join('');
+  $('xlab').style.setProperty('--n', buckets.length);
+  $('xlab').innerHTML = buckets.map(x => `<span>${esc(x.tick)}</span>`).join('');
+  $('bars').onclick = e => {
+    const c = e.target.closest('[data-i]'); if (!c) return;
+    const x = buckets[Number(c.dataset.i)];
+    if (x.drill === 'day') { custom = null; anchor = x.key; setGrain('day'); }
+    else if (x.drill === 'month') { custom = null; anchor = x.key; setGrain('month'); }
+    else toast(`${x.name}: ${money(x.revenue)} · ${x.bowls} tô`);
+  };
+
+  // chi tiết: chỉ những kỳ con có bán, mới nhất ở trên
+  const list = buckets.filter(x => Number(x.revenue) > 0 || Number(x.cancelled) > 0).reverse();
+  $('rRows').innerHTML = list.length ? list.map(x => `
+    <button class="prow${x.drill ? ' tap' : ''}" data-k="${esc(x.key)}" data-d="${x.drill || ''}">
+      <div class="h"><span>${esc(x.name)}</span><span class="num money">${money(x.revenue)}</span></div>
+      <div class="bar"><i style="width:${(Number(x.revenue) / max * 100).toFixed(1)}%"></i></div>
+      <div class="s num"><span class="ic">${ICON_BOWL} ${x.bowls} tô</span><span class="ic">${ICON_TAG} ${x.top5} × 5k</span><span class="ic">${ICON_TAG} ${x.top10} × 10k</span>${Number(x.cancelled) ? `<span class="ic x">${x.cancelled} hủy</span>` : ''}</div>
+    </button>`).join('') : '<p class="muted">Chưa có số liệu trong kỳ này.</p>';
 }
+$('rRows').addEventListener('click', e => {
+  const r = e.target.closest('.prow.tap'); if (!r) return;
+  custom = null; anchor = r.dataset.k; setGrain(r.dataset.d);
+});
 
 // ---------- Cài đặt (quản lý) ----------
 function renderAdmin() {
@@ -757,7 +953,7 @@ document.querySelector('nav').addEventListener('click', e => {
   tab = b.dataset.tab;
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
-  if (tab === 'report') { if (!$('rFrom').value) setGrain(grain); else renderReport(); }
+  if (tab === 'report') { if (!anchor) { anchor = isoVN(); setGrain(grain); } else renderReport(); }
   if (tab === 'settings') { refreshPrinter(); renderAdmin(); }
   window.scrollTo(0, 0);
 });
