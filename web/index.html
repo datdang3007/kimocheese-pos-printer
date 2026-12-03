@@ -145,14 +145,26 @@ input.qty:focus{outline:2px solid var(--main);background:#fff}
 .kpi b{margin-top:4px;font-size:clamp(30px,9vw,40px)}
 .kpi .sub{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .kpi.rev b{color:#248a3d;font-size:clamp(34px,10vw,46px)}
-.money{color:#248a3d}
+.money,.today b.money{color:#248a3d}
 .prow .h{font-size:17px}
 .prow .bar i{background:#34c759}
 .prow .s{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:2px}
 .prow .ic{display:inline-flex;align-items:center;gap:4px}
 .prow .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .prow .ic.x{color:var(--bad)}
-@media (prefers-reduced-motion:reduce){.sw::after{transition:none}.tops .tem:active{transform:none}}
+/* Thanh tiến trình in */
+.prog{margin-top:10px;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.prog .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.prog .ph b{font-size:16px}
+.prog .ph span{font-size:16px;font-weight:700;color:#007aff}
+.prog .pbar{height:10px;border-radius:5px;background:#e5e5ea;margin:8px 0 6px;overflow:hidden}
+.prog .pbar i{display:block;height:100%;width:0;border-radius:5px;background:#007aff;transition:width .4s ease}
+.prog .ps{font-size:13px;color:var(--mute)}
+.prog.done .ph span{color:#248a3d}.prog.done .pbar i{background:#34c759}
+.prog.stuck .ph span{color:#c93400}.prog.stuck .pbar i{background:#ff9500}.prog.stuck .ps{color:#c93400}
+.mini{height:6px;border-radius:3px;background:#e5e5ea;margin-top:8px;overflow:hidden;max-width:220px}
+.mini i{display:block;height:100%;background:#007aff;border-radius:3px;transition:width .4s ease}
+@media (prefers-reduced-motion:reduce){.prog .pbar i,.mini i{transition:none}.sw::after{transition:none}.tops .tem:active{transform:none}}
 </style>
 </head>
 <body>
@@ -176,6 +188,11 @@ input.qty:focus{outline:2px solid var(--main);background:#fff}
       <div class="pstat"><span id="pText">Đang kiểm tra máy in…</span><span id="pDot" class="dot"></span></div>
     </div>
     <div class="today" id="today">Hôm nay: …</div>
+    <div class="prog" id="prog" hidden role="status" aria-live="polite">
+      <div class="ph"><b id="progTitle">Đang in</b><span class="num" id="progNum">0/0 tem · 0%</span></div>
+      <div class="pbar"><i id="progBar"></i></div>
+      <div class="ps" id="progSub"></div>
+    </div>
   </header>
 
   <main>
@@ -289,6 +306,9 @@ let tab = 'print';
 let busy = false;
 let timers = [];
 let grain = 'day';
+let printerState = 'ok', printerLabel = '';
+let job = null;          // tiến trình in đang theo dõi
+let fastTimer = null;
 
 // ---------- Thông báo + hoàn tác ----------
 let toastTimer = null, undoFn = null;
@@ -422,6 +442,7 @@ async function sell(code, n) {
   if (error) { toast('Chưa in được: ' + error.message, { bad: true }); return; }
   const first = data[0].order_no, last = data.at(-1).order_no, batch = data[0].batch_id;
   const nums = first === last ? `#${first}` : `#${first}–#${last}`;
+  if (job && job.finishedAt) job = null;
   toast(`Đã gửi in ${n} tem ${p.name} (${nums})`, { undo: () => cancelBatch(batch, true) });
   if (navigator.vibrate) navigator.vibrate(30);
   refreshAll();
@@ -474,16 +495,62 @@ function renderToday(list) {
     const badge = cancelled ? '<span class="badge">Đã hủy</span>'
       : failed ? '<span class="badge bad">In lỗi</span>'
       : printed === n ? '<span class="badge ok">Đã in</span>'
-      : `<span class="badge p">Chờ in ${printed}/${n}</span>`;
+      : `<span class="badge p">Đang in ${printed}/${n} · ${Math.round(printed / n * 100)}%</span>`;
     return `<div class="card batch${cancelled ? ' x' : ''}">
       <div><div class="t">${n > 1 ? n + ' × ' : ''}${esc(o.title)}</div>
         <div class="d num">${lo === hi ? '#' + lo : '#' + lo + '–#' + hi} · ${hhmm(it.at(-1).created_at)}</div>
-        ${failed && !cancelled ? `<div class="d" style="color:var(--bad)">${esc(failed.print_error || '')}</div>` : ''}</div>
+        ${failed && !cancelled ? `<div class="d" style="color:var(--bad)">${esc(failed.print_error || '')}</div>` : ''}
+        ${!cancelled && printed < n ? `<div class="mini"><i style="width:${Math.round(printed / n * 100)}%"></i></div>` : ''}</div>
       <div class="r"><b class="num">${money(it.filter(x => x.status === 'paid').reduce((s, x) => s + x.total, 0))}</b><div>${badge}</div></div>
       ${!cancelled && g.batch ? `<div class="acts"><button class="btn" data-reprint="${esc(g.batch)}">In lại</button><button class="btn red" data-cancel="${esc(g.batch)}">Hủy tem</button></div>` : ''}
     </div>`;
   }).join('');
   $('recent').innerHTML = html || '<p class="muted">Chưa in tem nào hôm nay.</p>';
+  renderProgress(groups);
+}
+
+// ---------- Thanh tiến trình in ----------
+function renderProgress(groups) {
+  const live = groups.filter(g => g.batch && g.items.some(x => x.status === 'paid' && x.print_status === 'pending'));
+  const box = $('prog');
+  if (live.length) {
+    const keys = new Set([...(job?.keys || []), ...live.map(g => g.key)]);
+    const items = groups.filter(g => keys.has(g.key)).flatMap(g => g.items.filter(x => x.status === 'paid'));
+    const total = items.length;
+    const done = items.filter(x => x.print_status === 'printed').length;
+    const failed = items.filter(x => x.print_status === 'failed').length;
+    const left = total - done - failed;
+    job = { keys: [...keys], total, done, failed, finishedAt: null };
+    const pct = total ? Math.round(done / total * 100) : 0;
+    box.hidden = false; box.className = 'prog' + (printerState === 'ok' ? '' : ' stuck');
+    $('progTitle').textContent = printerState === 'ok' ? 'Đang in' : 'Đang chờ máy in';
+    $('progNum').textContent = `${done}/${total} tem · ${pct}%`;
+    $('progBar').style.width = pct + '%';
+    $('progSub').textContent = printerState === 'ok'
+      ? `Còn ${left} tem nữa là xong${failed ? ` · ${failed} tem lỗi` : ''}`
+      : `${printerLabel}. Còn ${left} tem, sẽ in tiếp khi máy in sẵn sàng.`;
+    scheduleFast();
+  } else if (job && !job.finishedAt) {
+    // vừa in xong: báo 100% trong vài giây rồi ẩn
+    const keys = new Set(job.keys);
+    const items = groups.filter(g => keys.has(g.key)).flatMap(g => g.items.filter(x => x.status === 'paid'));
+    const total = items.length, done = items.filter(x => x.print_status === 'printed').length;
+    const failed = items.filter(x => x.print_status === 'failed').length;
+    job.finishedAt = Date.now();
+    if (!total) { box.hidden = true; job = null; return; }
+    const pct = Math.round(done / total * 100);
+    box.hidden = false; box.className = 'prog ' + (failed ? 'stuck' : 'done');
+    $('progTitle').textContent = failed ? 'In xong, có tem lỗi' : 'Đã in xong';
+    $('progNum').textContent = `${done}/${total} tem · ${pct}%`;
+    $('progBar').style.width = pct + '%';
+    $('progSub').textContent = failed ? `${failed} tem lỗi: bấm "In lại" ở danh sách bên dưới` : 'Tất cả tem đã ra máy in';
+    setTimeout(() => { if (job && job.finishedAt) { $('prog').hidden = true; job = null; } }, failed ? 8000 : 4000);
+  }
+}
+// Khi đang in thì cập nhật nhanh hơn (1,5 giây)
+function scheduleFast() {
+  if (fastTimer) return;
+  fastTimer = setTimeout(async () => { fastTimer = null; if (!document.hidden) await refreshAll(); }, 1500);
 }
 
 $('recent').addEventListener('click', e => {
@@ -510,6 +577,7 @@ async function refreshPrinter() {
     else if (!data.printer_ok) { state = 'warn'; label = 'Máy in lỗi'; detail = data.last_error || 'Máy in báo lỗi.'; }
     else { state = 'ok'; label = 'Máy in sẵn sàng'; detail = `Kết nối tốt, cập nhật ${age} giây trước. Phiên bản ${data.app_version || '?'}.`; }
   }
+  printerState = state; printerLabel = label;
   dot.className = 'dot ' + state; txt.textContent = label; $('sPrinter').textContent = detail;
 }
 
