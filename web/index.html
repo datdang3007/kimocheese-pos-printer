@@ -152,19 +152,61 @@ input.qty:focus{outline:2px solid var(--main);background:#fff}
 .prow .ic{display:inline-flex;align-items:center;gap:4px}
 .prow .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .prow .ic.x{color:var(--bad)}
-/* Thanh tiến trình in */
-.prog{margin-top:10px;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.prog .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.prog .ph b{font-size:16px}
+/* Thanh tiến trình in + hoạt ảnh máy in */
+.prog{display:flex;gap:14px;align-items:center;margin-top:12px;background:#fff;border-radius:14px;padding:12px 14px 12px 10px}
+.prog .pic{flex:none;width:72px;height:72px}
+.prog .pic svg{width:100%;height:100%;overflow:visible}
+.prog .pbody{flex:1}
+.prog .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.prog .ph b{font-size:17px}
 .prog .ph span{font-size:16px;font-weight:700;color:#007aff}
 .prog .pbar{height:10px;border-radius:5px;background:#e5e5ea;margin:8px 0 6px;overflow:hidden}
 .prog .pbar i{display:block;height:100%;width:0;border-radius:5px;background:#007aff;transition:width .4s ease}
 .prog .ps{font-size:13px;color:var(--mute)}
-.prog.done .ph span{color:#248a3d}.prog.done .pbar i{background:#34c759}
-.prog.stuck .ph span{color:#c93400}.prog.stuck .pbar i{background:#ff9500}.prog.stuck .ps{color:#c93400}
+.prog.idle .pbar{display:none}
+.prog.printing .pbar i{background-image:linear-gradient(45deg,rgba(255,255,255,.35) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.35) 50%,rgba(255,255,255,.35) 75%,transparent 75%);background-size:16px 16px;animation:stripes .8s linear infinite}
+.prog.done{background:#f0fbf3}.prog.done .ph span,.prog.done .ph b{color:#248a3d}.prog.done .pbar i{background:#34c759}
+.prog.stuck{background:#fff7ed}.prog.stuck .ph span{color:#c93400}.prog.stuck .pbar i{background:#ff9500}.prog.stuck .ps{color:#c93400}
+/* máy in vẽ bằng SVG */
+.pic .tray{fill:#f2f2f7;stroke:#8e8e93;stroke-width:1.5}
+.pic .body{fill:#fff;stroke:#3a3a3c;stroke-width:2}
+.pic .slot{stroke:#3a3a3c;stroke-width:2.5;stroke-linecap:round}
+.pic .led{fill:#34c759}
+.pic .paper rect{fill:#fff;stroke:#8e8e93;stroke-width:1.2}
+.pic .paper line{stroke:#c7c7cc;stroke-width:1.6;stroke-linecap:round}
+.pic .paper{transform:translateY(-14px)}
+.pic .zz text{font:700 11px -apple-system,system-ui,sans-serif;fill:#8e8e93;opacity:0}
+.pic .check,.pic .warn{opacity:0;transform-origin:32px 50px}
+.pic .check circle{fill:#34c759}.pic .check path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20}
+.pic .warn circle:first-child{fill:#ff9500}.pic .warn path{stroke:#fff;stroke-width:3;stroke-linecap:round}.pic .warn circle:last-child{fill:#fff}
+/* nghỉ: máy "thở", đèn xanh nhấp nháy chậm, chữ z bay lên */
+.prog.idle .pic svg{animation:breathe 3.2s ease-in-out infinite}
+.prog.idle .led{animation:blink 3.2s ease-in-out infinite}
+.prog.idle .z1{animation:zz 3.2s ease-in-out infinite}
+.prog.idle .z2{animation:zz 3.2s ease-in-out 1.1s infinite}
+/* đang in: tem trượt ra liên tục, máy rung nhẹ, đèn xanh dương nháy nhanh */
+.prog.printing .paper{animation:feed 1.1s ease-in infinite}
+.prog.printing .body,.prog.printing .tray{animation:buzz .22s linear infinite}
+.prog.printing .led{fill:#007aff;animation:blink .5s steps(2) infinite}
+/* in xong: tem ra hết, dấu tích vẽ ra */
+.prog.done .paper{transform:translateY(6px);transition:transform .4s ease-out}
+.prog.done .check{opacity:1;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.prog.done .check path{animation:draw .45s .25s ease-out forwards}
+/* chờ máy in / lỗi: dấu chấm than nhịp nhịp, đèn cam */
+.prog.stuck .led{fill:#ff9500;animation:blink 1s ease-in-out infinite}
+.prog.stuck .warn{opacity:1;animation:throb 1.4s ease-in-out infinite}
+@keyframes stripes{to{background-position:16px 0}}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes zz{0%{opacity:0;transform:translate(0,4px)}30%{opacity:1}80%{opacity:0;transform:translate(4px,-8px)}100%{opacity:0}}
+@keyframes feed{0%{transform:translateY(-14px)}80%{transform:translateY(8px);opacity:1}100%{transform:translateY(12px);opacity:0}}
+@keyframes buzz{0%,100%{transform:translateX(0)}50%{transform:translateX(.6px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes throb{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .mini{height:6px;border-radius:3px;background:#e5e5ea;margin-top:8px;overflow:hidden;max-width:220px}
 .mini i{display:block;height:100%;background:#007aff;border-radius:3px;transition:width .4s ease}
-@media (prefers-reduced-motion:reduce){.prog .pbar i,.mini i{transition:none}.sw::after{transition:none}.tops .tem:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.prog .pbar i,.mini i{transition:none}.prog *,.prog .pic svg{animation:none!important}.prog.done .check path{stroke-dashoffset:0}.prog.printing .paper{transform:translateY(0)}.sw::after{transition:none}.tops .tem:active{transform:none}}
 </style>
 </head>
 <body>
@@ -188,11 +230,6 @@ input.qty:focus{outline:2px solid var(--main);background:#fff}
       <div class="pstat"><span id="pText">Đang kiểm tra máy in…</span><span id="pDot" class="dot"></span></div>
     </div>
     <div class="today" id="today">Hôm nay: …</div>
-    <div class="prog" id="prog" hidden role="status" aria-live="polite">
-      <div class="ph"><b id="progTitle">Đang in</b><span class="num" id="progNum">0/0 tem · 0%</span></div>
-      <div class="pbar"><i id="progBar"></i></div>
-      <div class="ps" id="progSub"></div>
-    </div>
   </header>
 
   <main>
@@ -220,6 +257,27 @@ input.qty:focus{outline:2px solid var(--main);background:#fff}
           <div><div class="name" id="top10Name">Topping mix</div><div class="price num" id="top10Price">10.000đ</div></div>
           <div class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>In 1 tem</div>
         </button>
+      </div>
+
+      <div class="prog idle" id="prog" role="status" aria-live="polite">
+        <div class="pic" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <defs><clipPath id="outClip"><rect x="0" y="35" width="64" height="29"/></clipPath></defs>
+            <g class="zz"><text class="z1" x="44" y="14">z</text><text class="z2" x="51" y="9">z</text></g>
+            <rect class="tray" x="18" y="8" width="28" height="13" rx="2"/>
+            <rect class="body" x="7" y="18" width="50" height="20" rx="6"/>
+            <line class="slot" x1="16" y1="34" x2="48" y2="34"/>
+            <circle class="led" cx="49" cy="25" r="2.6"/>
+            <g clip-path="url(#outClip)"><g class="paper"><rect x="19" y="20" width="26" height="22" rx="1.5"/><line x1="23" y1="27" x2="41" y2="27"/><line x1="23" y1="32" x2="36" y2="32"/><line x1="23" y1="37" x2="39" y2="37"/></g></g>
+            <g class="check"><circle cx="32" cy="50" r="11"/><path d="M26.5 50.5l4 4 7.5-8.5"/></g>
+            <g class="warn"><circle cx="32" cy="50" r="11"/><path d="M32 44v7"/><circle cx="32" cy="55.5" r="1.2"/></g>
+          </svg>
+        </div>
+        <div class="pbody">
+          <div class="ph"><b id="progTitle">Máy in đang nghỉ</b><span class="num" id="progNum"></span></div>
+          <div class="pbar"><i id="progBar"></i></div>
+          <div class="ps" id="progSub">Sẵn sàng in khi bạn bấm</div>
+        </div>
       </div>
 
       <h2>Vừa in hôm nay</h2>
@@ -510,9 +568,21 @@ function renderToday(list) {
 }
 
 // ---------- Thanh tiến trình in ----------
+// 4 trạng thái: idle (nghỉ) · printing (đang in) · done (in xong) · stuck (chờ máy in / lỗi)
+function setProg(state, title, num, pct, sub) {
+  const box = $('prog');
+  box.className = 'prog ' + state;
+  $('progTitle').textContent = title;
+  $('progNum').textContent = num || '';
+  $('progBar').style.width = (pct || 0) + '%';
+  $('progSub').textContent = sub || '';
+}
+function showIdle() {
+  if (printerState === 'ok') setProg('idle', 'Máy in đang nghỉ', '', 0, 'Sẵn sàng, bấm in là chạy');
+  else setProg('stuck', printerLabel || 'Máy in chưa sẵn sàng', '', 0, 'Kiểm tra nguồn và WiFi của bộ in ở quầy');
+}
 function renderProgress(groups) {
   const live = groups.filter(g => g.batch && g.items.some(x => x.status === 'paid' && x.print_status === 'pending'));
-  const box = $('prog');
   if (live.length) {
     const keys = new Set([...(job?.keys || []), ...live.map(g => g.key)]);
     const items = groups.filter(g => keys.has(g.key)).flatMap(g => g.items.filter(x => x.status === 'paid'));
@@ -522,29 +592,22 @@ function renderProgress(groups) {
     const left = total - done - failed;
     job = { keys: [...keys], total, done, failed, finishedAt: null };
     const pct = total ? Math.round(done / total * 100) : 0;
-    box.hidden = false; box.className = 'prog' + (printerState === 'ok' ? '' : ' stuck');
-    $('progTitle').textContent = printerState === 'ok' ? 'Đang in' : 'Đang chờ máy in';
-    $('progNum').textContent = `${done}/${total} tem · ${pct}%`;
-    $('progBar').style.width = pct + '%';
-    $('progSub').textContent = printerState === 'ok'
-      ? `Còn ${left} tem nữa là xong${failed ? ` · ${failed} tem lỗi` : ''}`
-      : `${printerLabel}. Còn ${left} tem, sẽ in tiếp khi máy in sẵn sàng.`;
+    if (printerState === 'ok') setProg('printing', 'Đang in tem…', `${done}/${total} tem · ${pct}%`, pct, `Còn ${left} tem nữa là xong${failed ? ` · ${failed} tem lỗi` : ''}`);
+    else setProg('stuck', 'Đang chờ máy in', `${done}/${total} tem · ${pct}%`, pct, `${printerLabel}. Còn ${left} tem, sẽ in tiếp khi máy in sẵn sàng.`);
     scheduleFast();
   } else if (job && !job.finishedAt) {
-    // vừa in xong: báo 100% trong vài giây rồi ẩn
     const keys = new Set(job.keys);
     const items = groups.filter(g => keys.has(g.key)).flatMap(g => g.items.filter(x => x.status === 'paid'));
     const total = items.length, done = items.filter(x => x.print_status === 'printed').length;
     const failed = items.filter(x => x.print_status === 'failed').length;
     job.finishedAt = Date.now();
-    if (!total) { box.hidden = true; job = null; return; }
+    if (!total) { job = null; showIdle(); return; }
     const pct = Math.round(done / total * 100);
-    box.hidden = false; box.className = 'prog ' + (failed ? 'stuck' : 'done');
-    $('progTitle').textContent = failed ? 'In xong, có tem lỗi' : 'Đã in xong';
-    $('progNum').textContent = `${done}/${total} tem · ${pct}%`;
-    $('progBar').style.width = pct + '%';
-    $('progSub').textContent = failed ? `${failed} tem lỗi: bấm "In lại" ở danh sách bên dưới` : 'Tất cả tem đã ra máy in';
-    setTimeout(() => { if (job && job.finishedAt) { $('prog').hidden = true; job = null; } }, failed ? 8000 : 4000);
+    if (failed) setProg('stuck', 'In xong, có tem lỗi', `${done}/${total} tem · ${pct}%`, pct, `${failed} tem lỗi: bấm "In lại" ở danh sách bên dưới`);
+    else setProg('done', 'In thành công!', `${done}/${total} tem · 100%`, 100, 'Tất cả tem đã ra máy in');
+    setTimeout(() => { if (job && job.finishedAt) { job = null; showIdle(); } }, failed ? 8000 : 5000);
+  } else if (!job) {
+    showIdle();
   }
 }
 // Khi đang in thì cập nhật nhanh hơn (1,5 giây)
@@ -582,7 +645,7 @@ async function refreshPrinter() {
 }
 
 async function refreshAll() {
-  refreshPrinter();
+  await refreshPrinter();
   checkRotation();
   const list = await loadToday();
   if (list) renderToday(list);
