@@ -133,6 +133,25 @@ nav{background:rgba(249,249,249,.94);backdrop-filter:blur(12px)}nav button.on{co
 .badge.ok{background:#e5f9ea;color:#248a3d}
 .seg{background:#e3e3e8}.newpass{border-color:#007aff;background:#f2f8ff}.prow .bar{background:#f2f2f7}.prow .bar i{background:#007aff}.range input,.in{border:0;background:#fff}
 .card .in,.field .in{background:var(--fill)}.btn.dark{background:#007aff;border-color:#007aff;color:#fff}.sw.on{background:#34c759}.dot.ok{background:#34c759}.dot.warn{background:#ff9500}.dot.bad{background:#ff3b30}.login .in{background:#fff}
+/* Góp ý 04/12: ô số lượng nhập được, nút topping rõ ràng, báo cáo nổi bật */
+input.qty{width:100%;min-width:0;border:0;background:var(--fill);border-radius:12px;height:56px;font-size:36px;font-weight:800;text-align:center;color:var(--ink);padding:0}
+input.qty:focus{outline:2px solid var(--main);background:#fff}
+.tops .tem{box-shadow:0 2px 8px rgba(0,0,0,.08);border:1.5px solid #d1d1d6}
+.tops .tem .hint{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;min-height:44px;border-radius:12px;background:var(--main);color:#fff;font-size:16px;font-weight:700}
+.tops .tem .hint svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tops .tem:active{background:#e8f1ff}
+.kpi .lab{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--mute)}
+.kpi .lab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi b{margin-top:4px;font-size:clamp(30px,9vw,40px)}
+.kpi .sub{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.kpi.rev b{color:#248a3d;font-size:clamp(34px,10vw,46px)}
+.money{color:#248a3d}
+.prow .h{font-size:17px}
+.prow .bar i{background:#34c759}
+.prow .s{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:2px}
+.prow .ic{display:inline-flex;align-items:center;gap:4px}
+.prow .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prow .ic.x{color:var(--bad)}
 @media (prefers-reduced-motion:reduce){.sw::after{transition:none}.tops .tem:active{transform:none}}
 </style>
 </head>
@@ -166,7 +185,7 @@ nav{background:rgba(249,249,249,.94);backdrop-filter:blur(12px)}nav button.on{co
         <div class="price num" id="bowlPrice">40.000đ</div>
         <div class="step">
           <button id="minus" aria-label="Bớt 1">−</button>
-          <div class="qty num" id="qty">1</div>
+          <input class="qty num" id="qty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="1" aria-label="Số tem cần in" autocomplete="off">
           <button id="plus" aria-label="Thêm 1">+</button>
         </div>
         <div class="presets" id="presets">
@@ -178,11 +197,11 @@ nav{background:rgba(249,249,249,.94);backdrop-filter:blur(12px)}nav button.on{co
       <div class="tops">
         <button class="tem" id="goTop5" data-code="top5">
           <div><div class="name" id="top5Name">Topping</div><div class="price num" id="top5Price">5.000đ</div></div>
-          <div class="hint">Chạm để in 1 tem</div>
+          <div class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>In 1 tem</div>
         </button>
         <button class="tem" id="goTop10" data-code="top10">
           <div><div class="name" id="top10Name">Topping mix</div><div class="price num" id="top10Price">10.000đ</div></div>
-          <div class="hint">Chạm để in 1 tem</div>
+          <div class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>In 1 tem</div>
         </button>
       </div>
 
@@ -198,9 +217,9 @@ nav{background:rgba(249,249,249,.94);backdrop-filter:blur(12px)}nav button.on{co
         <input type="date" id="rFrom" aria-label="Từ ngày"><span class="muted">đến</span><input type="date" id="rTo" aria-label="Đến ngày">
       </div>
       <div class="kpis">
-        <div class="card wide"><b class="num" id="kRev">0đ</b><span id="kRange">doanh thu</span></div>
-        <div class="card"><b class="num" id="kBowl">0</b><span>tô</span></div>
-        <div class="card"><b class="num" id="kTop">0</b><span>tem topping</span></div>
+        <div class="card wide kpi rev"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Doanh thu</span><b class="num" id="kRev">0đ</b><span class="sub" id="kRange"></span></div>
+        <div class="card kpi"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 1.5-3 3-3M13 7c.5-1.5 2-2.5 3.5-2"/></svg>Tô</span><b class="num" id="kBowl">0</b></div>
+        <div class="card kpi"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Tem topping</span><b class="num" id="kTop">0</b></div>
       </div>
       <h2 id="rHead">Theo ngày</h2>
       <div class="card" id="rRows"><p class="muted">Đang tải…</p></div>
@@ -370,15 +389,27 @@ function renderProducts() {
   $('goTop10').disabled = !t10?.active;
   setQty(qty);
 }
-function setQty(n) {
-  qty = Math.max(1, Math.min(100, n));
-  $('qty').textContent = qty;
+function setQty(n, keepInput) {
+  qty = Math.max(1, Math.min(100, Number.isFinite(n) ? n : 1));
+  if (!keepInput) $('qty').value = qty;
   document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', Number(b.dataset.q) === qty));
   const price = products.bowl?.price || 0;
   $('goBowl').textContent = `In ${qty} tem · ${money(price * qty)}`;
   $('goBowl').disabled = busy || !products.bowl?.active;
 }
 $('minus').addEventListener('click', () => setQty(qty - 1));
+// Ô số lượng: xoá trắng được khi gõ; rời ô mà trống/sai thì về 1
+$('qty').addEventListener('focus', e => e.target.select());
+$('qty').addEventListener('input', e => {
+  const digits = e.target.value.replace(/\D/g, '').slice(0, 3);
+  if (digits !== e.target.value) e.target.value = digits;
+  if (digits === '') { $('goBowl').disabled = true; $('goBowl').textContent = 'Nhập số tem'; document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on')); return; }
+  const n = Number(digits);
+  if (n > 100) e.target.value = '100';
+  setQty(Math.min(n, 100) || 1, n >= 1 && n <= 100);
+});
+$('qty').addEventListener('blur', e => { const n = parseInt(e.target.value, 10); setQty(n >= 1 ? n : 1); });
+$('qty').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('plus').addEventListener('click', () => setQty(qty + 1));
 $('presets').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) setQty(Number(b.dataset.q)); });
 
@@ -395,7 +426,7 @@ async function sell(code, n) {
   if (navigator.vibrate) navigator.vibrate(30);
   refreshAll();
 }
-$('goBowl').addEventListener('click', () => sell('bowl', qty).then(() => setQty(1)));
+$('goBowl').addEventListener('click', () => { $('qty').blur(); sell('bowl', qty).then(() => setQty(1)); });
 $('goTop5').addEventListener('click', () => sell('top5', 1));
 $('goTop10').addEventListener('click', () => sell('top10', 1));
 
@@ -424,7 +455,7 @@ function renderToday(list) {
   const bowls = paid.filter(o => o.product_code === 'bowl').length;
   const tops = paid.length - bowls;
   const rev = paid.reduce((s, o) => s + o.total, 0);
-  $('today').innerHTML = `Hôm nay: <b class="num">${bowls}</b> tô · <b class="num">${tops}</b> topping · <b class="num">${money(rev)}</b>`;
+  $('today').innerHTML = `Hôm nay: <b class="num">${bowls}</b> tô · <b class="num">${tops}</b> topping · <b class="num money">${money(rev)}</b>`;
 
   // gom theo lần in (batch)
   const groups = [];
@@ -525,16 +556,16 @@ async function renderReport() {
   const tot = data.reduce((a, r) => ({ rev: a.rev + Number(r.revenue), b: a.b + Number(r.bowls), t: a.t + Number(r.top5) + Number(r.top10) }), { rev: 0, b: 0, t: 0 });
   const [fy, fm, fd] = from.split('-'), [ty, tm, td] = to.split('-');
   $('kRev').textContent = money(tot.rev);
-  $('kRange').textContent = `doanh thu ${fd}/${fm}/${fy} – ${td}/${tm}/${ty}`;
+  $('kRange').textContent = `${fd}/${fm}/${fy} – ${td}/${tm}/${ty}`;
   $('kBowl').textContent = tot.b.toLocaleString('vi-VN');
   $('kTop').textContent = tot.t.toLocaleString('vi-VN');
   $('rHead').textContent = { day: 'Theo ngày', week: 'Theo tuần', month: 'Theo tháng', year: 'Theo năm' }[grain];
   const max = Math.max(1, ...data.map(r => Number(r.revenue)));
   $('rRows').innerHTML = data.length ? data.map(r => `
     <div class="prow">
-      <div class="h"><span>${esc(periodLabel(r.period, grain))}</span><span class="num">${money(r.revenue)}</span></div>
+      <div class="h"><span>${esc(periodLabel(r.period, grain))}</span><span class="num money">${money(r.revenue)}</span></div>
       <div class="bar"><i style="width:${(Number(r.revenue) / max * 100).toFixed(1)}%"></i></div>
-      <div class="s num">${r.bowls} tô · ${r.top5} topping 5k · ${r.top10} topping 10k${Number(r.cancelled) ? ` · ${r.cancelled} tem hủy` : ''}</div>
+      <div class="s num"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 1.5-3 3-3M13 7c.5-1.5 2-2.5 3.5-2"/></svg> ${r.bowls} tô</span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg> ${r.top5} × 5k</span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg> ${r.top10} × 10k</span>${Number(r.cancelled) ? `<span class="ic x">${r.cancelled} hủy</span>` : ''}</div>
     </div>`).join('') : '<p class="muted">Chưa có số liệu trong khoảng này.</p>';
 }
 
