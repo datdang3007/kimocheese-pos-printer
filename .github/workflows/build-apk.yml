@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths-ignore:
       - "web/**"
+      - "pi/**"
       - "README.md"
   workflow_dispatch:
 
