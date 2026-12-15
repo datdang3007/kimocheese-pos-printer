@@ -112,7 +112,7 @@ nav button.on{color:var(--ink)}
 .login h1{font-size:34px;line-height:1.05;margin:0 0 6px}
 .login p{color:var(--mute);margin:0 0 20px}
 .login .in{margin-bottom:10px;font-size:22px;text-align:center;letter-spacing:2px}
-.login #lEmail{font-size:16px;letter-spacing:0;text-align:left}
+.login #lUser,.login #lPass{font-size:18px;letter-spacing:0;text-align:left}
 .login .btn{min-height:56px;font-size:18px}
 .link{color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px;margin-top:8px}
 /* Chuẩn iOS (phong cách số 2) */
@@ -239,6 +239,30 @@ button.prow:last-child{border-bottom:0}
 .custom label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:10px}
 .custom input{display:block;width:100%;margin-top:4px;min-height:48px;border:0;border-radius:12px;background:var(--fill);padding:0 12px;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none;text-align:left}
 #customToggle{display:block;margin:14px auto 0;color:#007aff;text-decoration:none;font-weight:600}
+/* Tài khoản nhân viên + hộp lý do hủy */
+.srow{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.srow:last-child{border-bottom:0}
+.srow.off .si b{text-decoration:line-through;color:var(--mute)}
+.srow .si{display:flex;flex-direction:column;min-width:0}
+.srow .si b{font-size:17px}
+.srow .sa{display:flex;gap:8px}
+.srow .sa .btn{min-height:40px;padding:0 12px;font-size:14px}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.sheet-body{position:relative;background:#f2f2f7;width:min(100%,640px);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet-body h3{margin:0 0 2px;font-size:20px}
+.sheet-body .in{background:#fff;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;padding:0 14px;border-radius:12px;background:#fff;font-weight:600}
+.chips button.on{background:#007aff;color:#fff}
+.sheet-act{display:flex;gap:10px;margin-top:12px}
+.sheet-act .btn{flex:1;min-height:52px}
+.cl{padding:10px 0;border-bottom:1px solid var(--line)}
+.cl:last-child{border-bottom:0}
+.cl .h{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.cl .s{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
+.cl .why{font-size:14px;margin-top:4px}
 @media (prefers-reduced-motion:reduce){.prog .pbar i,.mini i{transition:none}.prog *,.prog .pic svg{animation:none!important}.prog.done .check path{stroke-dashoffset:0}.prog.printing .paper{transform:translateY(0)}.sw::after{transition:none}.tops .tem:active{transform:none}}
 </style>
 </head>
@@ -246,14 +270,13 @@ button.prow:last-child{border-bottom:0}
 
 <div id="loginView" class="login" hidden>
   <h1>Kimocheese</h1>
-  <p id="lHint">Nhập mật khẩu của quán để bắt đầu in tem.</p>
+  <p id="lHint">Đăng nhập bằng tài khoản của bạn.</p>
   <form id="loginForm">
-    <input id="lEmail" class="in" type="email" autocomplete="username" placeholder="Email quản lý" hidden>
+    <input id="lUser" class="in" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tên đăng nhập">
     <input id="lPass" class="in" type="password" inputmode="text" autocomplete="current-password" placeholder="Mật khẩu">
     <div id="lErr" class="err"></div>
     <button class="btn dark full" type="submit">Đăng nhập</button>
   </form>
-  <button id="lMode" class="link" type="button">Đăng nhập tài khoản quản lý</button>
 </div>
 
 <div id="app" hidden>
@@ -353,6 +376,11 @@ button.prow:last-child{border-bottom:0}
       <h2 id="rHead">Chi tiết</h2>
       <div class="card" id="rRows"><p class="muted">Đang tải…</p></div>
 
+      <div id="cancelBox" hidden>
+        <h2 id="cancelHead">Tem đã hủy</h2>
+        <div class="card" id="cancelRows"><p class="muted">Đang tải…</p></div>
+      </div>
+
       <button class="link" id="customToggle" type="button">Tùy chọn khoảng ngày</button>
       <div class="card custom" id="customBox" hidden>
         <label>Từ ngày<input type="date" id="rFrom"></label>
@@ -370,17 +398,19 @@ button.prow:last-child{border-bottom:0}
         <div class="card" id="priceBox"></div>
         <button class="btn dark full" id="savePrices">Lưu giá</button>
 
-        <h2>Đổi mật khẩu nhân viên (quản lý)</h2>
+        <h2>Nhân viên (quản lý)</h2>
+        <div class="card" id="staffBox"><p class="muted" style="margin:0">Đang tải…</p></div>
         <div class="card">
-          <p class="muted" style="margin-top:0">Đổi xong, mọi điện thoại nhân viên tự đăng xuất trong vài giây và phải nhập mật khẩu mới.</p>
-          <input id="newPass" class="in" inputmode="numeric" maxlength="20" placeholder="Mật khẩu mới (ít nhất 4 ký tự)">
+          <p class="muted" style="margin-top:0">Thêm nhân viên mới. Mỗi người một tài khoản để biết ai in, ai hủy.</p>
+          <input id="stName" class="in" maxlength="30" placeholder="Tên hiển thị (vd: Lan)" style="margin-bottom:10px">
+          <input id="stUser" class="in" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tên đăng nhập (vd: lan)" style="margin-bottom:10px">
+          <input id="stPass" class="in" maxlength="40" placeholder="Mật khẩu (ít nhất 6 ký tự)">
           <div style="display:flex;gap:10px;margin-top:10px">
             <button class="btn" id="genPass" style="flex:1">Tạo 6 số</button>
-            <button class="btn dark" id="rotate" style="flex:1">Đổi mật khẩu</button>
+            <button class="btn dark" id="addStaff" style="flex:1">Thêm nhân viên</button>
           </div>
-          <div id="newPassShow" hidden><p class="muted">Mật khẩu mới để báo cho mọi người:</p><div class="newpass num" id="newPassVal"></div></div>
-          <p class="muted" id="rotatedAt"></p>
         </div>
+        <div id="newPassShow" class="card" hidden><p class="muted" id="newPassWho" style="margin-top:0"></p><div class="newpass num" id="newPassVal"></div><p class="muted" style="margin-bottom:0">Chỉ hiện lần này, hãy báo cho nhân viên ngay.</p></div>
 
         <h2>Tên quán trên tem</h2>
         <div class="card"><input id="shopInput" class="in" maxlength="24"><button class="btn full" id="saveShop" style="margin-top:10px">Lưu tên quán</button></div>
@@ -398,6 +428,24 @@ button.prow:last-child{border-bottom:0}
   </nav>
 </div>
 
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">Hủy tem</h3>
+    <div class="muted" id="sheetSub"></div>
+    <div class="chips" id="chips">
+      <button type="button" data-r="In nhầm">In nhầm</button>
+      <button type="button" data-r="In thừa">In thừa</button>
+      <button type="button" data-r="Khách đổi ý">Khách đổi ý</button>
+      <button type="button" data-r="Máy in lỗi">Máy in lỗi</button>
+      <button type="button" data-r="Khác">Lý do khác…</button>
+    </div>
+    <input id="reasonIn" class="in" maxlength="200" autocomplete="off" placeholder="Hoặc gõ lý do">
+    <div id="sheetErr" class="err"></div>
+    <div class="sheet-act"><button class="btn" id="sheetCancel" type="button">Không hủy</button><button class="btn red" id="sheetOk" type="button">Hủy tem</button></div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Hoàn tác</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -405,8 +453,8 @@ button.prow:last-child{border-bottom:0}
 {
 const SB_URL = 'https://pvlnjonjqpamjvsfcujf.supabase.co';
 const SB_KEY = 'sb_publishable_mNDMVCiqiu-LGZaE-3yRKg_luhV10fW';
-const STAFF_EMAIL = 'quan@kimocheese.vn';
-const LOGIN_KEY = 'kimo_login_at';
+const DOMAIN = 'kimocheese.vn';
+const USER_KEY = 'kimo_user';
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
 const $ = id => document.getElementById(id);
@@ -420,6 +468,7 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { ret
 let products = {};          // code -> product
 let settings = {};
 let role = 'staff';
+let myName = '';
 let qty = 1;
 let tab = 'print';
 let busy = false;
@@ -447,21 +496,16 @@ $('toastBtn').addEventListener('click', async () => {
 });
 
 // ---------- Đăng nhập ----------
-let adminMode = false;
-$('lMode').addEventListener('click', () => {
-  adminMode = !adminMode;
-  $('lEmail').hidden = !adminMode;
-  $('lMode').textContent = adminMode ? 'Đăng nhập bằng mật khẩu quán' : 'Đăng nhập tài khoản quản lý';
-  $('lHint').textContent = adminMode ? 'Đăng nhập tài khoản quản lý.' : 'Nhập mật khẩu của quán để bắt đầu in tem.';
-  $('lPass').inputMode = adminMode ? 'text' : 'numeric';
-});
+$('lUser').value = store.get(USER_KEY) || '';
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   $('lErr').textContent = '';
-  const email = adminMode ? $('lEmail').value.trim() : STAFF_EMAIL;
+  const u = $('lUser').value.trim().toLowerCase();
+  if (!u) { $('lErr').textContent = 'Nhập tên đăng nhập.'; return; }
+  const email = u.includes('@') ? u : `${u}@${DOMAIN}`;
   const { error } = await sb.auth.signInWithPassword({ email, password: $('lPass').value });
-  if (error) { $('lErr').textContent = 'Sai mật khẩu. Hỏi quản lý mật khẩu mới nhất.'; return; }
-  store.set(LOGIN_KEY, new Date().toISOString());
+  if (error) { $('lErr').textContent = 'Sai tên đăng nhập hoặc mật khẩu.'; return; }
+  store.set(USER_KEY, u);
   $('lPass').value = '';
   showApp();
 });
@@ -475,13 +519,14 @@ function showLogin(msg) {
 
 async function showApp() {
   $('loginView').hidden = true; $('app').hidden = false;
-  if (!store.get(LOGIN_KEY)) store.set(LOGIN_KEY, new Date().toISOString());
-  const r = await sb.rpc('my_role');
-  if (r.error || !r.data) { await sb.auth.signOut({ scope: 'local' }); showLogin('Tài khoản này chưa được cấp quyền.'); return; }
-  role = r.data;
+  const r = await sb.rpc('my_profile');
+  const p = r.data && r.data[0];
+  if (r.error || !p) { await sb.auth.signOut({ scope: 'local' }); showLogin('Tài khoản này chưa được cấp quyền hoặc đã bị khóa.'); return; }
+  if (p.role === 'printer') { await sb.auth.signOut({ scope: 'local' }); showLogin('Tài khoản máy in không dùng trên điện thoại.'); return; }
+  role = p.role; myName = p.display_name || '';
   $('adminBox').hidden = role !== 'admin';
-  const { data: { user } } = await sb.auth.getUser();
-  $('whoami').textContent = (role === 'admin' ? 'Quản lý: ' : 'Nhân viên quán: ') + (user?.email || '');
+  $('cancelBox').hidden = true;
+  $('whoami').textContent = role === 'admin' ? 'Tài khoản quản lý' + (myName && myName !== 'Quản lý' ? ': ' + myName : '') : 'Nhân viên: ' + myName;
   await loadConfig();
   renderProducts();
   refreshAll();
@@ -507,14 +552,17 @@ async function loadConfig() {
   $('shopName').textContent = settings.shop_name;
 }
 
-// Đổi mật khẩu → mọi máy nhân viên tự đăng xuất
-async function checkRotation() {
-  if (role === 'admin') return;
-  const { data } = await sb.from('shop_settings').select('password_rotated_at').eq('id', 1).maybeSingle();
-  const loginAt = store.get(LOGIN_KEY);
-  if (data && loginAt && new Date(data.password_rotated_at) > new Date(loginAt)) {
+// Tài khoản bị khóa hoặc đổi quyền → máy tự đăng xuất (kiểm tra tối đa 20 giây một lần)
+let lastAccess = 0;
+async function checkAccess() {
+  if (Date.now() - lastAccess < 20000) return;
+  lastAccess = Date.now();
+  const r = await sb.rpc('my_profile');
+  if (r.error) return;
+  const p = r.data && r.data[0];
+  if (!p || p.role !== role) {
     await sb.auth.signOut({ scope: 'local' });
-    showLogin('Mật khẩu quán đã đổi. Nhập mật khẩu mới.');
+    showLogin(p ? 'Quyền tài khoản đã đổi. Đăng nhập lại.' : 'Tài khoản đã bị khóa. Liên hệ quản lý.');
   }
 }
 
@@ -570,21 +618,54 @@ $('goBowl').addEventListener('click', () => { $('qty').blur(); sell('bowl', qty)
 $('goTop5').addEventListener('click', () => sell('top5', 1));
 $('goTop10').addEventListener('click', () => sell('top10', 1));
 
-async function cancelBatch(batch, fromUndo) {
-  const { error } = await sb.from('orders').update({ status: 'cancelled', cancelled_at: new Date().toISOString() })
-    .eq('batch_id', batch).eq('status', 'paid');
+async function cancelBatch(batch, fromUndo, reason) {
+  const { error } = await sb.rpc('cancel_batch', { p_batch: batch, p_reason: fromUndo ? 'Hoàn tác ngay sau khi in' : (reason || null) });
   toast(error ? error.message : (fromUndo ? 'Đã hoàn tác, không tính tiền' : 'Đã hủy, không tính tiền'), { bad: !!error });
   refreshAll();
 }
 async function reprintBatch(batch) {
-  const { error } = await sb.from('orders').update({ print_status: 'pending' }).eq('batch_id', batch).eq('status', 'paid');
+  const { error } = await sb.rpc('reprint_batch', { p_batch: batch });
   toast(error ? error.message : 'Đã gửi in lại', { bad: !!error });
   refreshAll();
 }
 
+// Hộp lý do hủy (nhân viên bắt buộc ghi lý do; quản lý không cần)
+let sheetBatch = null, sheetPick = '';
+function openSheet(batch, label) {
+  sheetBatch = batch; sheetPick = '';
+  $('sheetSub').textContent = label;
+  $('reasonIn').value = ''; $('sheetErr').textContent = '';
+  document.querySelectorAll('#chips button').forEach(b => b.classList.remove('on'));
+  $('sheet').hidden = false;
+}
+function closeSheet() { $('sheet').hidden = true; sheetBatch = null; }
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b) return;
+  document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('on', x === b));
+  $('sheetErr').textContent = '';
+  if (b.dataset.r === 'Khác') { sheetPick = ''; $('reasonIn').focus(); }
+  else { sheetPick = b.dataset.r; $('reasonIn').value = ''; }
+});
+$('reasonIn').addEventListener('input', () => {
+  sheetPick = ''; $('sheetErr').textContent = '';
+  document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('on', x.dataset.r === 'Khác' && $('reasonIn').value !== ''));
+});
+$('sheetCancel').addEventListener('click', closeSheet);
+$('sheetBg').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
+$('sheetOk').addEventListener('click', async () => {
+  const reason = ($('reasonIn').value.trim() || sheetPick).trim();
+  if (reason.length < 2) { $('sheetErr').textContent = 'Chọn hoặc gõ lý do hủy (ít nhất 2 ký tự).'; return; }
+  const batch = sheetBatch;
+  $('sheetOk').disabled = true;
+  await cancelBatch(batch, false, reason);
+  $('sheetOk').disabled = false;
+  closeSheet();
+});
+
 async function loadToday() {
   const { data, error } = await sb.from('orders')
-    .select('id,order_no,created_at,title,total,status,print_status,print_error,product_code,batch_id')
+    .select('id,order_no,created_at,title,total,status,print_status,print_error,product_code,batch_id,created_by_name,cancelled_by_name,cancel_reason,reprinted_by_name')
     .eq('order_day', isoVN()).order('id', { ascending: false }).limit(1000);
   if (error) return null;
   return data;
@@ -617,11 +698,13 @@ function renderToday(list) {
       : `<span class="badge p">Đang in ${printed}/${n} · ${Math.round(printed / n * 100)}%</span>`;
     return `<div class="card batch${cancelled ? ' x' : ''}">
       <div><div class="t">${n > 1 ? n + ' × ' : ''}${esc(o.title)}</div>
-        <div class="d num">${lo === hi ? '#' + lo : '#' + lo + '–#' + hi} · ${hhmm(it.at(-1).created_at)}</div>
+        <div class="d num">${lo === hi ? '#' + lo : '#' + lo + '–#' + hi} · ${hhmm(it.at(-1).created_at)}${o.created_by_name ? ' · ' + esc(o.created_by_name) : ''}</div>
+        ${cancelled && o.cancelled_by_name ? `<div class="d">Hủy bởi ${esc(o.cancelled_by_name)}${o.cancel_reason ? ': ' + esc(o.cancel_reason) : ''}</div>` : ''}
+        ${!cancelled && o.reprinted_by_name ? `<div class="d">In lại bởi ${esc(o.reprinted_by_name)}</div>` : ''}
         ${failed && !cancelled ? `<div class="d" style="color:var(--bad)">${esc(failed.print_error || '')}</div>` : ''}
         ${!cancelled && printed < n ? `<div class="mini"><i style="width:${Math.round(printed / n * 100)}%"></i></div>` : ''}</div>
       <div class="r"><b class="num">${money(it.filter(x => x.status === 'paid').reduce((s, x) => s + x.total, 0))}</b><div>${badge}</div></div>
-      ${!cancelled && g.batch ? `<div class="acts"><button class="btn" data-reprint="${esc(g.batch)}">In lại</button><button class="btn red" data-cancel="${esc(g.batch)}">Hủy tem</button></div>` : ''}
+      ${!cancelled && g.batch ? `<div class="acts"><button class="btn" data-reprint="${esc(g.batch)}">In lại</button><button class="btn red" data-cancel="${esc(g.batch)}" data-label="${esc((n > 1 ? n + ' × ' : '') + o.title + ' ' + (lo === hi ? '#' + lo : '#' + lo + '–#' + hi))}">Hủy tem</button></div>` : ''}
     </div>`;
   }).join('');
   $('recent').innerHTML = html || '<p class="muted">Chưa in tem nào hôm nay.</p>';
@@ -681,12 +764,13 @@ $('recent').addEventListener('click', e => {
   const rp = e.target.closest('[data-reprint]'), cc = e.target.closest('[data-cancel]');
   if (rp) reprintBatch(rp.dataset.reprint);
   if (cc) {
+    if (role !== 'admin') { openSheet(cc.dataset.cancel, cc.dataset.label || ''); return; }
     if (!cc.classList.contains('arm')) {
       cc.classList.add('arm'); cc.textContent = 'Bấm lần nữa để hủy';
       setTimeout(() => { cc.classList.remove('arm'); cc.textContent = 'Hủy tem'; }, 3000);
       return;
     }
-    cancelBatch(cc.dataset.cancel, false);
+    cancelBatch(cc.dataset.cancel, false, null);
   }
 });
 
@@ -707,7 +791,7 @@ async function refreshPrinter() {
 
 async function refreshAll() {
   await refreshPrinter();
-  checkRotation();
+  checkAccess();
   const list = await loadToday();
   if (list) renderToday(list);
   if (tab === 'report') renderReport();
@@ -890,6 +974,22 @@ async function renderReport() {
       <div class="bar"><i style="width:${(Number(x.revenue) / max * 100).toFixed(1)}%"></i></div>
       <div class="s num"><span class="ic">${ICON_BOWL} ${x.bowls} tô</span><span class="ic">${ICON_TAG} ${x.top5} × 5k</span><span class="ic">${ICON_TAG} ${x.top10} × 10k</span>${Number(x.cancelled) ? `<span class="ic x">${x.cancelled} hủy</span>` : ''}</div>
     </button>`).join('') : '<p class="muted">Chưa có số liệu trong kỳ này.</p>';
+  loadCancelLog(from, to, seq);
+}
+const dmhm = iso => dm(isoVN(new Date(iso))) + ' ' + hhmm(iso);
+async function loadCancelLog(from, to, seq) {
+  if (role !== 'admin') return;
+  const { data, error } = await sb.rpc('cancel_log', { p_from: from, p_to: to });
+  if (seq !== reportSeq) return;
+  $('cancelBox').hidden = false;
+  if (error) { $('cancelRows').innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
+  $('cancelHead').textContent = data.length ? `Tem đã hủy (${data.length} lần)` : 'Tem đã hủy';
+  $('cancelRows').innerHTML = data.length ? data.map(c => `
+    <div class="cl">
+      <div class="h"><span>${c.qty > 1 ? c.qty + ' × ' : ''}${esc(c.title)}</span><span class="num">${money(c.amount)}</span></div>
+      <div class="s num"><span>${c.no_from === c.no_to ? '#' + c.no_from : '#' + c.no_from + '–#' + c.no_to}</span><span>In: ${esc(c.created_by_name || '—')} · ${dmhm(c.created_at)}</span><span>Hủy: ${esc(c.cancelled_by_name || '—')} · ${c.cancelled_at ? dmhm(c.cancelled_at) : ''}</span></div>
+      <div class="why">${c.cancel_reason ? 'Lý do: ' + esc(c.cancel_reason) : '<span class="muted">Quản lý hủy, không ghi lý do</span>'}</div>
+    </div>`).join('') : '<p class="muted">Không có tem nào bị hủy trong kỳ này.</p>';
 }
 $('rRows').addEventListener('click', e => {
   const r = e.target.closest('.prow.tap'); if (!r) return;
@@ -905,7 +1005,7 @@ function renderAdmin() {
       <input class="in" data-k="price" inputmode="numeric" value="${p.price}"><button class="sw${p.active ? ' on' : ''}" aria-label="Bật/tắt ${esc(p.name)}"></button></div>`;
   }).join('');
   $('shopInput').value = settings.shop_name || '';
-  $('rotatedAt').textContent = settings.password_rotated_at ? 'Lần đổi gần nhất: ' + new Date(settings.password_rotated_at).toLocaleString('vi-VN', { timeZone: TZ }) : '';
+  loadStaff();
 }
 $('priceBox').addEventListener('click', e => { const sw = e.target.closest('.sw'); if (sw) sw.classList.toggle('on'); });
 const num = v => Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0);
@@ -926,25 +1026,70 @@ $('saveShop').addEventListener('click', async () => {
   if (error) { toast(error.message, { bad: true }); return; }
   await loadConfig(); renderAdmin(); toast('Đã lưu tên quán');
 });
-$('genPass').addEventListener('click', () => {
-  const a = new Uint32Array(1); crypto.getRandomValues(a);
-  $('newPass').value = String(a[0] % 1000000).padStart(6, '0');
+const genPassword = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); };
+async function callStaff(body) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) throw new Error('Chưa đăng nhập');
+  const res = await fetch(SB_URL + '/functions/v1/manage-staff', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token, apikey: SB_KEY },
+    body: JSON.stringify(body)
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j.error) throw new Error(j.error || 'Không thực hiện được');
+  return j;
+}
+function showNewPass(who, pw) {
+  $('newPassWho').textContent = who; $('newPassVal').textContent = pw; $('newPassShow').hidden = false;
+  $('newPassShow').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function loadStaff() {
+  const { data, error } = await sb.rpc('list_staff');
+  if (error) { $('staffBox').innerHTML = `<p class="err" style="margin:0">${esc(error.message)}</p>`; return; }
+  $('staffBox').innerHTML = data.length ? data.map(s => `
+    <div class="srow${s.active ? '' : ' off'}" data-id="${esc(s.user_id)}" data-name="${esc(s.display_name)}" data-user="${esc(s.username)}">
+      <div class="si"><b>${esc(s.display_name)}</b><span class="muted">${esc(s.username)}${s.active ? '' : ' · đã khóa'}</span></div>
+      <div class="sa"><button class="btn" data-st="reset">Đổi mật khẩu</button><button class="btn${s.active ? ' red' : ''}" data-st="toggle" data-on="${s.active ? 1 : 0}">${s.active ? 'Khóa' : 'Mở khóa'}</button></div>
+    </div>`).join('') : '<p class="muted" style="margin:0">Chưa có tài khoản nhân viên. Thêm ở bên dưới.</p>';
+}
+$('genPass').addEventListener('click', () => { $('stPass').value = genPassword(); });
+$('addStaff').addEventListener('click', async () => {
+  const display_name = $('stName').value.trim(), username = $('stUser').value.trim().toLowerCase(), password = $('stPass').value;
+  if (!display_name || !username) { toast('Nhập tên hiển thị và tên đăng nhập', { bad: true }); return; }
+  if (password.length < 6) { toast('Mật khẩu ít nhất 6 ký tự', { bad: true }); return; }
+  $('addStaff').disabled = true;
+  try {
+    await callStaff({ action: 'create', username, display_name, password });
+    showNewPass(`Nhân viên ${display_name} · tên đăng nhập: ${username} · mật khẩu:`, password);
+    $('stName').value = ''; $('stUser').value = ''; $('stPass').value = '';
+    await loadStaff();
+    toast('Đã thêm nhân viên');
+  } catch (e) { toast(e.message, { bad: true }); }
+  $('addStaff').disabled = false;
 });
-let rotateArmed = false;
-$('rotate').addEventListener('click', async () => {
-  const pw = $('newPass').value.trim();
-  if (pw.length < 4) { toast('Mật khẩu tối thiểu 4 ký tự', { bad: true }); return; }
-  if (!rotateArmed) {
-    rotateArmed = true; $('rotate').textContent = 'Bấm lần nữa để đổi';
-    setTimeout(() => { rotateArmed = false; $('rotate').textContent = 'Đổi mật khẩu'; }, 4000);
+$('staffBox').addEventListener('click', async e => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  const row = b.closest('.srow'), id = row.dataset.id, name = row.dataset.name, user = row.dataset.user;
+  const label = b.dataset.st === 'reset' ? 'Đổi mật khẩu' : 'Khóa';
+  const needArm = b.dataset.st === 'reset' || b.dataset.on === '1';
+  if (needArm && !b.classList.contains('arm')) {
+    b.classList.add('arm'); b.textContent = 'Bấm lần nữa';
+    setTimeout(() => { b.classList.remove('arm'); b.textContent = label; }, 3000);
     return;
   }
-  rotateArmed = false; $('rotate').textContent = 'Đổi mật khẩu';
-  const { error } = await sb.rpc('rotate_staff_password', { p_new: pw });
-  if (error) { toast(error.message, { bad: true }); return; }
-  $('newPassVal').textContent = pw; $('newPassShow').hidden = false; $('newPass').value = '';
-  await loadConfig(); renderAdmin();
-  toast('Đã đổi. Mọi máy nhân viên sẽ phải đăng nhập lại.');
+  try {
+    if (b.dataset.st === 'reset') {
+      const pw = genPassword();
+      await callStaff({ action: 'reset_password', user_id: id, password: pw });
+      showNewPass(`Nhân viên ${name} · tên đăng nhập: ${user} · mật khẩu mới:`, pw);
+      toast('Đã đổi mật khẩu');
+      b.classList.remove('arm'); b.textContent = label;
+    } else {
+      await callStaff({ action: 'set_active', user_id: id, active: b.dataset.on !== '1' });
+      toast(b.dataset.on === '1' ? 'Đã khóa tài khoản' : 'Đã mở khóa tài khoản');
+      await loadStaff();
+    }
+  } catch (err) { toast(err.message, { bad: true }); }
 });
 
 // ---------- Tab ----------
