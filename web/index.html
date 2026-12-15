@@ -253,6 +253,10 @@ button.prow:last-child{border-bottom:0}
 .sheet-body{position:relative;background:#f2f2f7;width:min(100%,640px);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
 .sheet-body h3{margin:0 0 2px;font-size:20px}
 .sheet-body .in{background:#fff;margin-top:10px}
+/* iPhone: vùng cố định đôi khi ngắn hơn màn hình, nên kéo dài nền xuống dưới để không bị hở */
+.sheet-bg{inset:-300px 0 -400px 0}
+.sheet-body::after{content:"";position:absolute;left:0;right:0;top:100%;height:400px;background:#f2f2f7}
+nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:400px;background:rgba(249,249,249,.94)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chips button{min-height:44px;padding:0 14px;border-radius:12px;background:#fff;font-weight:600}
 .chips button.on{background:#007aff;color:#fff}
