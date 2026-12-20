@@ -257,6 +257,29 @@ button.prow:last-child{border-bottom:0}
 .sheet-bg{inset:-300px 0 -400px 0}
 .sheet-body::after{content:"";position:absolute;left:0;right:0;top:100%;height:400px;background:#f2f2f7}
 nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:400px;background:rgba(249,249,249,.94)}
+/* Kho tô (quản lý) */
+nav.four{grid-template-columns:repeat(4,1fr)}
+nav button{position:relative}
+nav .reddot{position:absolute;top:9px;left:calc(50% + 8px);width:11px;height:11px;border-radius:50%;background:#ff3b30;border:2px solid #f9f9f9}
+nav .reddot[hidden]{display:none}
+.bw-alert{background:#fff0ef;color:#c0271d;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-weight:700}
+.bw-alert[hidden]{display:none}
+.bw-stock{text-align:center}
+.bw-stock .big{font-size:56px;font-weight:800;line-height:1.1}
+.bw-stock.low .big{color:#ff3b30}
+.bw-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.bw-grid div{background:var(--fill);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute)}
+.bw-grid b{display:block;font-size:24px;color:var(--ink)}
+.bw-grid b.neg{color:#ff3b30}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.bw-row{padding:10px 0;border-bottom:1px solid var(--line)}
+.bw-row:last-child{border-bottom:0}
+.bw-row .t{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.bw-row .s{color:var(--mute);font-size:13px;margin-top:2px}
+.bw-row.v{opacity:.55}.bw-row.v .t span:first-child{text-decoration:line-through}
+.bw-in{color:#248a3d}.bw-out{color:#c0271d}.bw-ret{color:#007aff}
+.bw-ok{color:#248a3d}.bw-bad{color:#ff3b30}
+.bw-row .btn{min-height:36px;padding:0 12px;font-size:13px;margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chips button{min-height:44px;padding:0 14px;border-radius:12px;background:#fff;font-weight:600}
 .chips button.on{background:#007aff;color:#fff}
@@ -423,11 +446,58 @@ nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:400px;bac
       <h2>Tài khoản</h2>
       <div class="card"><p id="whoami" class="muted" style="margin-top:0"></p><button id="logout" class="btn red full">Đăng xuất máy này</button></div>
     </section>
+    <section id="v-bowls" class="view">
+      <div id="bwAlert" class="bw-alert" hidden></div>
+      <div class="card bw-stock" id="bwStockCard">
+        <div class="muted">Tô nhựa trong kho</div>
+        <div class="big num" id="bwStock">–</div>
+        <div class="muted" id="bwThr"></div>
+      </div>
+      <div class="card">
+        <div class="seg three" id="bwKind"><button data-k="out" class="on" type="button">Xuất</button><button data-k="return" type="button">Hoàn</button><button data-k="in" type="button">Nhập</button></div>
+        <input id="bwQty" class="qty" type="text" inputmode="numeric" autocomplete="off" placeholder="Số tô" style="margin-top:12px">
+        <input id="bwNote" class="in" maxlength="200" autocomplete="off" placeholder="Ghi chú (không bắt buộc)" style="margin-top:10px">
+        <div id="bwErr" class="err"></div>
+        <button id="bwGo" class="btn dark full" type="button">Xuất 0 tô</button>
+      </div>
+
+      <h2>Hôm nay</h2>
+      <div class="card">
+        <div class="bw-grid">
+          <div>Đã xuất<b class="num" id="bwOut">0</b></div>
+          <div>Đã hoàn<b class="num" id="bwRet">0</b></div>
+          <div>Đã bán (tem)<b class="num" id="bwSold">0</b></div>
+          <div>Còn ở quầy (tính)<b class="num" id="bwLeft">0</b></div>
+        </div>
+        <p class="muted" id="bwLeftNote" style="margin:8px 0 0"></p>
+        <p class="muted" id="bwCountLast" style="margin:8px 0 0" hidden></p>
+        <button id="bwCountToggle" class="btn full" type="button" style="margin-top:10px">Kiểm cuối ngày</button>
+        <div id="bwCountBox" hidden style="margin-top:10px">
+          <input id="bwCount" class="qty" type="text" inputmode="numeric" autocomplete="off" placeholder="Số tô đếm được">
+          <div id="bwCountErr" class="err"></div>
+          <button id="bwCountSave" class="btn dark full" type="button">Lưu số đếm</button>
+          <div id="bwCountRes" style="margin-top:10px" hidden></div>
+        </div>
+      </div>
+
+      <h2>Theo ngày</h2>
+      <div class="card" id="bwDaily"><p class="muted">Đang tải…</p></div>
+
+      <h2>Lịch sử</h2>
+      <div class="card" id="bwHist"><p class="muted">Đang tải…</p></div>
+
+      <h2>Cảnh báo kho thấp</h2>
+      <div class="card">
+        <div class="field"><label for="bwThrIn">Báo khi kho còn từ</label><input id="bwThrIn" class="in" inputmode="numeric" autocomplete="off"><button id="bwThrSave" class="btn" type="button">Lưu</button></div>
+        <div class="muted">Dưới mức này, tab Kho tô hiện chấm đỏ.</div>
+      </div>
+    </section>
   </main>
 
   <nav>
     <button data-tab="print" class="on"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>In tem</button>
     <button data-tab="report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Báo cáo</button>
+    <button data-tab="bowls" id="navBowls" hidden><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 1.5-3 3-3M13 7c.5-1.5 2-2.5 3.5-2"/></svg>Kho tô<i class="reddot" id="bwDot" hidden></i></button>
     <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
   </nav>
 </div>
@@ -529,6 +599,9 @@ async function showApp() {
   if (p.role === 'printer') { await sb.auth.signOut({ scope: 'local' }); showLogin('Tài khoản máy in không dùng trên điện thoại.'); return; }
   role = p.role; myName = p.display_name || '';
   $('adminBox').hidden = role !== 'admin';
+  $('navBowls').hidden = role !== 'admin';
+  document.querySelector('nav').classList.toggle('four', role === 'admin');
+  if (role !== 'admin') { $('bwDot').hidden = true; bwLastSum = null; if (tab === 'bowls') document.querySelector('nav [data-tab="print"]').click(); }
   $('cancelBox').hidden = true;
   $('whoami').textContent = role === 'admin' ? 'Tài khoản quản lý' + (myName && myName !== 'Quản lý' ? ': ' + myName : '') : 'Nhân viên: ' + myName;
   await loadConfig();
@@ -799,6 +872,7 @@ async function refreshAll() {
   const list = await loadToday();
   if (list) renderToday(list);
   if (tab === 'report') renderReport();
+  if (role === 'admin') bwSummary(false);
 }
 
 // ---------- Báo cáo: lật kỳ Ngày / Tuần / Tháng / Năm ----------
@@ -1096,14 +1170,152 @@ $('staffBox').addEventListener('click', async e => {
   } catch (err) { toast(err.message, { bad: true }); }
 });
 
+// ---------- Kho tô (quản lý) ----------
+let bwKind = 'out', bwBusy = false, bwLastSum = null, bwLastFetch = 0, bwCounted = null;
+const BW_LABEL = { out: 'Xuất', return: 'Hoàn', in: 'Nhập' };
+const nfmt = n => Number(n || 0).toLocaleString('vi-VN');
+const bwNum = el => { const v = parseInt(String(el.value).replace(/\D/g, ''), 10); return Number.isFinite(v) ? v : 0; };
+function bwSyncBtn() { $('bwGo').textContent = `${BW_LABEL[bwKind]} ${nfmt(bwNum($('bwQty')))} tô`; }
+function bwDiffText(d) { return d === 0 ? '<span class="bw-ok">Khớp</span>' : d > 0 ? `<span class="bw-bad">Dư ${nfmt(d)}</span>` : `<span class="bw-bad">Thiếu ${nfmt(-d)}</span>`; }
+
+async function bwSummary(force) {
+  if (role !== 'admin') return null;
+  if (!force && bwLastSum && Date.now() - bwLastFetch < 30000) return bwLastSum;
+  const { data, error } = await sb.rpc('bowl_summary');
+  if (error || !data || !data[0]) return bwLastSum;
+  bwLastSum = data[0]; bwLastFetch = Date.now();
+  $('bwDot').hidden = !(bwLastSum.stock <= bwLastSum.low_threshold);
+  return bwLastSum;
+}
+
+async function renderBowls() {
+  if (role !== 'admin') return;
+  const today = isoVN();
+  const [s, h, d] = await Promise.all([
+    bwSummary(true),
+    sb.rpc('bowl_history', { p_limit: 40 }),
+    sb.rpc('bowl_daily', { p_from: addDays(today, -13), p_to: today })
+  ]);
+  if (s) {
+    const low = s.stock <= s.low_threshold;
+    $('bwStock').textContent = nfmt(s.stock);
+    $('bwStockCard').classList.toggle('low', low);
+    $('bwThr').textContent = `Báo khi còn từ ${nfmt(s.low_threshold)} tô trở xuống`;
+    $('bwAlert').hidden = !low;
+    $('bwAlert').textContent = `Kho sắp hết: còn ${nfmt(s.stock)} tô. Cần nhập thêm.`;
+    $('bwOut').textContent = nfmt(s.day_out);
+    $('bwRet').textContent = nfmt(s.day_return);
+    $('bwSold').textContent = nfmt(s.day_sold);
+    $('bwLeft').textContent = nfmt(s.at_counter);
+    $('bwLeft').classList.toggle('neg', s.at_counter < 0);
+    $('bwLeftNote').textContent = s.at_counter < 0 ? 'Bán nhiều hơn số đã xuất. Kiểm tra xem có quên ghi xuất không.' : 'Còn ở quầy = xuất − hoàn − bán. Cuối ngày hoàn hết thì số này về 0.';
+    if (s.counted !== null && s.counted !== undefined) {
+      $('bwCountLast').hidden = false;
+      $('bwCountLast').innerHTML = `Đã kiểm lúc ${hhmm(s.counted_at)}: đếm ${nfmt(s.counted)}, máy tính ${nfmt(s.counted_expected)} → ${bwDiffText(s.counted - s.counted_expected)}`;
+    } else $('bwCountLast').hidden = true;
+    if (document.activeElement !== $('bwThrIn')) $('bwThrIn').value = s.low_threshold;
+  }
+  const dl = $('bwDaily');
+  if (d.error) dl.innerHTML = `<p class="err">${esc(d.error.message)}</p>`;
+  else dl.innerHTML = d.data.length ? d.data.map(x => {
+    const isToday = x.day === today;
+    const status = x.diff === 0 ? '<span class="bw-ok">Khớp</span>' : (isToday && x.diff > 0) ? `<span class="muted">Còn ở quầy ${nfmt(x.diff)}</span>` : x.diff > 0 ? `<span class="bw-bad">Thiếu ${nfmt(x.diff)}</span>` : `<span class="bw-bad">Bán dư ${nfmt(-x.diff)}</span>`;
+    const cnt = x.counted !== null ? ` · đếm ${nfmt(x.counted)}/tính ${nfmt(x.expected)}` : '';
+    return `<div class="bw-row"><div class="t"><span>${WD[wday(x.day)]} ${dm(x.day)}</span>${status}</div><div class="s num">Xuất ${nfmt(x.out_qty)} · Hoàn ${nfmt(x.return_qty)} · Bán ${nfmt(x.sold)}${cnt}</div></div>`;
+  }).join('') : '<p class="muted">Chưa có số liệu.</p>';
+  const hl = $('bwHist');
+  if (h.error) hl.innerHTML = `<p class="err">${esc(h.error.message)}</p>`;
+  else hl.innerHTML = h.data.length ? h.data.map(x => {
+    if (x.src === 'count') return `<div class="bw-row"><div class="t"><span>Kiểm: đếm ${nfmt(x.qty)}</span>${bwDiffText(x.qty - x.expected)}</div><div class="s num">Máy tính ${nfmt(x.expected)} · ${esc(x.created_by_name || '')} · ${dmhm(x.created_at)}</div></div>`;
+    const v = x.status === 'voided';
+    const cls = x.kind === 'in' ? 'bw-in' : x.kind === 'out' ? 'bw-out' : 'bw-ret';
+    return `<div class="bw-row${v ? ' v' : ''}"><div class="t"><span class="${cls}">${BW_LABEL[x.kind]} ${nfmt(x.qty)} tô</span><span class="muted num">${dmhm(x.created_at)}</span></div>
+      <div class="s">${esc(x.created_by_name || '')}${x.note ? ' · ' + esc(x.note) : ''}${v ? ' · Đã hủy bởi ' + esc(x.voided_by_name || '') : ''}</div>
+      ${v ? '' : `<button class="btn red" type="button" data-void="${x.id}">Hủy dòng này</button>`}</div>`;
+  }).join('') : '<p class="muted">Chưa có thao tác nào.</p>';
+}
+
+$('bwKind').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  bwKind = b.dataset.k;
+  document.querySelectorAll('#bwKind button').forEach(x => x.classList.toggle('on', x === b));
+  $('bwErr').textContent = '';
+  bwSyncBtn();
+});
+$('bwQty').addEventListener('input', () => { const v = $('bwQty').value.replace(/\D/g, '').slice(0, 6); if (v !== $('bwQty').value) $('bwQty').value = v; $('bwErr').textContent = ''; bwSyncBtn(); });
+$('bwCount').addEventListener('input', () => { const v = $('bwCount').value.replace(/\D/g, '').slice(0, 6); if (v !== $('bwCount').value) $('bwCount').value = v; $('bwCountErr').textContent = ''; });
+$('bwGo').addEventListener('click', async () => {
+  if (bwBusy) return;
+  const q = bwNum($('bwQty'));
+  if (q < 1) { $('bwErr').textContent = 'Nhập số tô.'; return; }
+  bwBusy = true; $('bwGo').disabled = true; $('bwErr').textContent = '';
+  const { error } = await sb.rpc('bowl_add', { p_kind: bwKind, p_qty: q, p_note: $('bwNote').value });
+  bwBusy = false; $('bwGo').disabled = false;
+  if (error) { $('bwErr').textContent = error.message; return; }
+  const label = BW_LABEL[bwKind].toLowerCase();
+  $('bwQty').value = ''; $('bwNote').value = ''; bwSyncBtn();
+  toast(`Đã ${label} ${nfmt(q)} tô`);
+  renderBowls();
+});
+$('bwCountToggle').addEventListener('click', () => { $('bwCountBox').hidden = !$('bwCountBox').hidden; $('bwCountRes').hidden = true; });
+$('bwCountSave').addEventListener('click', async () => {
+  if (bwBusy) return;
+  if (!String($('bwCount').value).trim()) { $('bwCountErr').textContent = 'Nhập số tô đếm được (nhập 0 nếu hết).'; return; }
+  const q = bwNum($('bwCount'));
+  bwBusy = true; $('bwCountSave').disabled = true; $('bwCountErr').textContent = '';
+  const { data, error } = await sb.rpc('bowl_count_save', { p_counted: q });
+  bwBusy = false; $('bwCountSave').disabled = false;
+  if (error) { $('bwCountErr').textContent = error.message; return; }
+  const r = data[0]; bwCounted = r.counted;
+  const box = $('bwCountRes'); box.hidden = false;
+  box.innerHTML = `<div>Đếm ${nfmt(r.counted)} · máy tính ${nfmt(r.expected)} → ${bwDiffText(r.counted - r.expected)}</div>` +
+    (r.counted > 0 ? `<button class="btn dark full" type="button" id="bwReturnCounted" style="margin-top:8px">Hoàn ${nfmt(r.counted)} tô về kho</button>` : '');
+  $('bwCount').value = '';
+  renderBowls();
+});
+$('bwCountRes').addEventListener('click', async e => {
+  if (!e.target.closest('#bwReturnCounted') || bwBusy || !bwCounted) return;
+  bwBusy = true; e.target.closest('#bwReturnCounted').disabled = true;
+  const { error } = await sb.rpc('bowl_add', { p_kind: 'return', p_qty: bwCounted, p_note: 'Hoàn sau kiểm cuối ngày' });
+  bwBusy = false;
+  if (error) { toast(error.message, { bad: true }); e.target.closest('#bwReturnCounted').disabled = false; return; }
+  toast(`Đã hoàn ${nfmt(bwCounted)} tô`);
+  $('bwCountRes').hidden = true; $('bwCountBox').hidden = true; bwCounted = null;
+  renderBowls();
+});
+let bwArm = null;
+$('bwHist').addEventListener('click', async e => {
+  const b = e.target.closest('[data-void]'); if (!b || bwBusy) return;
+  if (bwArm !== b.dataset.void) {
+    bwArm = b.dataset.void; b.textContent = 'Bấm lần nữa để hủy'; b.classList.add('arm');
+    setTimeout(() => { if (bwArm === b.dataset.void) { bwArm = null; if (b.isConnected) { b.textContent = 'Hủy dòng này'; b.classList.remove('arm'); } } }, 3000);
+    return;
+  }
+  bwArm = null; bwBusy = true; b.disabled = true;
+  const { error } = await sb.rpc('bowl_void', { p_id: Number(b.dataset.void) });
+  bwBusy = false;
+  if (error) { toast(error.message, { bad: true }); b.disabled = false; return; }
+  toast('Đã hủy dòng, số liệu kho đã cập nhật');
+  renderBowls();
+});
+$('bwThrSave').addEventListener('click', async () => {
+  const n = bwNum($('bwThrIn'));
+  const { error } = await sb.rpc('bowl_set_threshold', { p_n: n });
+  if (error) { toast(error.message, { bad: true }); return; }
+  toast('Đã lưu ngưỡng cảnh báo');
+  renderBowls();
+});
+
 // ---------- Tab ----------
 document.querySelector('nav').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
+  if (b.dataset.tab === 'bowls' && role !== 'admin') return;
   tab = b.dataset.tab;
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
   if (tab === 'report') { if (!anchor) { anchor = isoVN(); setGrain(grain); } else renderReport(); }
   if (tab === 'settings') { refreshPrinter(); renderAdmin(); }
+  if (tab === 'bowls') renderBowls();
   window.scrollTo(0, 0);
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) refreshAll(); });
