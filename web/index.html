@@ -438,7 +438,7 @@ nav .reddot[hidden]{display:none}
             <button class="btn dark" id="addStaff" style="flex:1">Thêm nhân viên</button>
           </div>
         </div>
-        <div id="newPassShow" class="card" hidden><p class="muted" id="newPassWho" style="margin-top:0"></p><div class="newpass num" id="newPassVal"></div><p class="muted" style="margin-bottom:0">Chỉ hiện lần này, hãy báo cho nhân viên ngay.</p></div>
+        <div id="newPassShow" class="card" hidden><p class="muted" id="newPassWho" style="margin-top:0"></p><div class="newpass num" id="newPassVal"></div><p class="muted" style="margin-bottom:0">Bấm "Xem mật khẩu" ở dòng nhân viên để xem lại khi cần. Đừng chụp màn hình gửi lung tung.</p></div>
 
         <h2>Tên quán trên tem</h2>
         <div class="card"><input id="shopInput" class="in" maxlength="24"><button class="btn full" id="saveShop" style="margin-top:10px">Lưu tên quán</button></div>
@@ -1132,7 +1132,7 @@ async function loadStaff() {
   $('staffBox').innerHTML = data.length ? data.map(s => `
     <div class="srow${s.active ? '' : ' off'}" data-id="${esc(s.user_id)}" data-name="${esc(s.display_name)}" data-user="${esc(s.username)}">
       <div class="si"><b>${esc(s.display_name)}</b><span class="muted">${esc(s.username)}${s.active ? '' : ' · đã khóa'}</span></div>
-      <div class="sa"><button class="btn" data-st="reset">Đổi mật khẩu</button><button class="btn${s.active ? ' red' : ''}" data-st="toggle" data-on="${s.active ? 1 : 0}">${s.active ? 'Khóa' : 'Mở khóa'}</button></div>
+      <div class="sa"><button class="btn" data-st="view">Xem mật khẩu</button><button class="btn" data-st="reset">Đổi mật khẩu</button><button class="btn${s.active ? ' red' : ''}" data-st="toggle" data-on="${s.active ? 1 : 0}">${s.active ? 'Khóa' : 'Mở khóa'}</button></div>
     </div>`).join('') : '<p class="muted" style="margin:0">Chưa có tài khoản nhân viên. Thêm ở bên dưới.</p>';
 }
 $('genPass').addEventListener('click', () => { $('stPass').value = genPassword(); });
@@ -1153,6 +1153,16 @@ $('addStaff').addEventListener('click', async () => {
 $('staffBox').addEventListener('click', async e => {
   const b = e.target.closest('[data-st]'); if (!b) return;
   const row = b.closest('.srow'), id = row.dataset.id, name = row.dataset.name, user = row.dataset.user;
+  if (b.dataset.st === 'view') {
+    b.disabled = true;
+    const r = await sb.rpc('staff_secret_reveal', { p_user: id });
+    b.disabled = false;
+    if (r.error) { toast(r.error.message, { bad: true }); return; }
+    const pw = r.data && r.data[0] && r.data[0].password;
+    if (!pw) { toast('Chưa lưu mật khẩu này. Bấm "Đổi mật khẩu" một lần để lưu.', { bad: true }); return; }
+    showNewPass(`Nhân viên ${name} · tên đăng nhập: ${user} · mật khẩu hiện tại:`, pw);
+    return;
+  }
   const label = b.dataset.st === 'reset' ? 'Đổi mật khẩu' : 'Khóa';
   const needArm = b.dataset.st === 'reset' || b.dataset.on === '1';
   if (needArm && !b.classList.contains('arm')) {
