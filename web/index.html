@@ -259,7 +259,7 @@ button.prow:last-child{border-bottom:0}
 nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:400px;background:rgba(249,249,249,.94)}
 /* Kho tô (quản lý) */
 [hidden]{display:none!important}
-nav.four{grid-template-columns:repeat(4,1fr)}
+nav{grid-template-columns:repeat(4,1fr)}
 nav button{position:relative}
 nav .reddot{position:absolute;top:9px;left:calc(50% + 8px);width:11px;height:11px;border-radius:50%;background:#ff3b30;border:2px solid #f9f9f9}
 nav .reddot[hidden]{display:none}
@@ -454,7 +454,7 @@ nav .reddot[hidden]{display:none}
         <div class="big num" id="bwStock">–</div>
         <div class="muted" id="bwThr"></div>
       </div>
-      <div class="card">
+      <div class="card bw-admin" hidden>
         <div class="seg three" id="bwKind"><button data-k="out" class="on" type="button">Xuất</button><button data-k="return" type="button">Hoàn</button><button data-k="in" type="button">Nhập</button></div>
         <input id="bwQty" class="qty" type="text" inputmode="numeric" autocomplete="off" placeholder="Số tô" style="margin-top:12px">
         <input id="bwNote" class="in" maxlength="200" autocomplete="off" placeholder="Ghi chú (không bắt buộc)" style="margin-top:10px">
@@ -472,7 +472,7 @@ nav .reddot[hidden]{display:none}
         </div>
         <p class="muted" id="bwLeftNote" style="margin:8px 0 0"></p>
         <p class="muted" id="bwCountLast" style="margin:8px 0 0" hidden></p>
-        <button id="bwCountToggle" class="btn full" type="button" style="margin-top:10px">Kiểm cuối ngày</button>
+        <button id="bwCountToggle" class="btn full bw-admin" hidden type="button" style="margin-top:10px">Kiểm cuối ngày</button>
         <div id="bwCountBox" hidden style="margin-top:10px">
           <input id="bwCount" class="qty" type="text" inputmode="numeric" autocomplete="off" placeholder="Số tô đếm được">
           <div id="bwCountErr" class="err"></div>
@@ -487,8 +487,8 @@ nav .reddot[hidden]{display:none}
       <h2>Lịch sử</h2>
       <div class="card" id="bwHist"><p class="muted">Đang tải…</p></div>
 
-      <h2>Cảnh báo kho thấp</h2>
-      <div class="card">
+      <h2 class="bw-admin" hidden>Cảnh báo kho thấp</h2>
+      <div class="card bw-admin" hidden>
         <div class="field"><label for="bwThrIn">Báo khi kho còn từ</label><input id="bwThrIn" class="in" inputmode="numeric" autocomplete="off"><button id="bwThrSave" class="btn" type="button">Lưu</button></div>
         <div class="muted">Dưới mức này, tab Kho tô hiện chấm đỏ.</div>
       </div>
@@ -498,7 +498,7 @@ nav .reddot[hidden]{display:none}
   <nav>
     <button data-tab="print" class="on"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>In tem</button>
     <button data-tab="report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Báo cáo</button>
-    <button data-tab="bowls" id="navBowls" hidden><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 1.5-3 3-3M13 7c.5-1.5 2-2.5 3.5-2"/></svg>Kho tô<i class="reddot" id="bwDot" hidden></i></button>
+    <button data-tab="bowls" id="navBowls"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 1.5-3 3-3M13 7c.5-1.5 2-2.5 3.5-2"/></svg>Kho tô<i class="reddot" id="bwDot" hidden></i></button>
     <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
   </nav>
 </div>
@@ -603,9 +603,8 @@ async function showApp() {
   if (p.role === 'printer') { await sb.auth.signOut({ scope: 'local' }); showLogin('Tài khoản máy in không dùng trên điện thoại.'); return; }
   role = p.role; myName = p.display_name || '';
   $('adminBox').hidden = role !== 'admin';
-  $('navBowls').hidden = role !== 'admin';
-  document.querySelector('nav').classList.toggle('four', role === 'admin');
-  if (role !== 'admin') { $('bwDot').hidden = true; bwLastSum = null; if (tab === 'bowls') document.querySelector('nav [data-tab="print"]').click(); }
+  document.querySelectorAll('.bw-admin').forEach(e => { e.hidden = role !== 'admin'; });
+  bwLastSum = null; bwLastFetch = 0;
   $('cancelBox').hidden = true;
   $('whoami').textContent = role === 'admin' ? 'Tài khoản quản lý' + (myName && myName !== 'Quản lý' ? ': ' + myName : '') : 'Nhân viên: ' + myName;
   await loadConfig();
@@ -876,7 +875,7 @@ async function refreshAll() {
   const list = await loadToday();
   if (list) renderToday(list);
   if (tab === 'report') renderReport();
-  if (role === 'admin') bwSummary(false);
+  bwSummary(false);
 }
 
 // ---------- Báo cáo: lật kỳ Ngày / Tuần / Tháng / Năm ----------
@@ -1194,7 +1193,6 @@ function bwSyncBtn() { $('bwGo').textContent = `${BW_LABEL[bwKind]} ${nfmt(bwNum
 function bwDiffText(d) { return d === 0 ? '<span class="bw-ok">Khớp</span>' : d > 0 ? `<span class="bw-bad">Dư ${nfmt(d)}</span>` : `<span class="bw-bad">Thiếu ${nfmt(-d)}</span>`; }
 
 async function bwSummary(force) {
-  if (role !== 'admin') return null;
   if (!force && bwLastSum && Date.now() - bwLastFetch < 30000) return bwLastSum;
   const { data, error } = await sb.rpc('bowl_summary');
   if (error || !data || !data[0]) return bwLastSum;
@@ -1204,7 +1202,7 @@ async function bwSummary(force) {
 }
 
 async function renderBowls() {
-  if (role !== 'admin') return;
+  const canEdit = role === 'admin';
   const today = bizDay();
   const [s, h, d] = await Promise.all([
     bwSummary(true),
@@ -1217,7 +1215,7 @@ async function renderBowls() {
     $('bwStockCard').classList.toggle('low', low);
     $('bwThr').textContent = `Báo khi còn từ ${nfmt(s.low_threshold)} tô trở xuống`;
     $('bwAlert').hidden = !low;
-    $('bwAlert').textContent = `Kho sắp hết: còn ${nfmt(s.stock)} tô. Cần nhập thêm.`;
+    $('bwAlert').textContent = `Kho sắp hết: còn ${nfmt(s.stock)} tô. Báo quản lý nhập thêm.`;
     $('bwOut').textContent = nfmt(s.day_out);
     $('bwRet').textContent = nfmt(s.day_return);
     $('bwSold').textContent = nfmt(s.day_sold);
@@ -1228,7 +1226,7 @@ async function renderBowls() {
       $('bwCountLast').hidden = false;
       $('bwCountLast').innerHTML = `Đã kiểm lúc ${hhmm(s.counted_at)}: đếm ${nfmt(s.counted)}, máy tính ${nfmt(s.counted_expected)} → ${bwDiffText(s.counted - s.counted_expected)}`;
     } else $('bwCountLast').hidden = true;
-    if (document.activeElement !== $('bwThrIn')) $('bwThrIn').value = s.low_threshold;
+    if (canEdit && document.activeElement !== $('bwThrIn')) $('bwThrIn').value = s.low_threshold;
   }
   const dl = $('bwDaily');
   if (d.error) dl.innerHTML = `<p class="err">${esc(d.error.message)}</p>`;
@@ -1246,7 +1244,7 @@ async function renderBowls() {
     const cls = x.kind === 'in' ? 'bw-in' : x.kind === 'out' ? 'bw-out' : 'bw-ret';
     return `<div class="bw-row${v ? ' v' : ''}"><div class="t"><span class="${cls}">${BW_LABEL[x.kind]} ${nfmt(x.qty)} tô</span><span class="muted num">${dmhm(x.created_at)}</span></div>
       <div class="s">${esc(x.created_by_name || '')}${x.note ? ' · ' + esc(x.note) : ''}${v ? ' · Đã hủy bởi ' + esc(x.voided_by_name || '') : ''}</div>
-      ${v ? '' : `<button class="btn red" type="button" data-void="${x.id}">Hủy dòng này</button>`}</div>`;
+      ${(v || !canEdit) ? '' : `<button class="btn red" type="button" data-void="${x.id}">Hủy dòng này</button>`}</div>`;
   }).join('') : '<p class="muted">Chưa có thao tác nào.</p>';
 }
 
@@ -1324,7 +1322,6 @@ $('bwThrSave').addEventListener('click', async () => {
 // ---------- Tab ----------
 document.querySelector('nav').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
-  if (b.dataset.tab === 'bowls' && role !== 'admin') return;
   tab = b.dataset.tab;
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
