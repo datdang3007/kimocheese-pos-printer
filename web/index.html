@@ -536,6 +536,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const money = v => (Number(v) || 0).toLocaleString('vi-VN') + 'đ';
 const TZ = 'Asia/Ho_Chi_Minh';
 const isoVN = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
+// Ngày bán hàng đổi lúc 9h sáng (quán bán tới khuya vẫn tính là ngày hôm trước)
+const DAY_START_H = 9;
+const bizDay = () => isoVN(new Date(Date.now() - DAY_START_H * 3600e3));
 const hhmm = iso => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
@@ -743,7 +746,7 @@ $('sheetOk').addEventListener('click', async () => {
 async function loadToday() {
   const { data, error } = await sb.from('orders')
     .select('id,order_no,created_at,title,total,status,print_status,print_error,product_code,batch_id,created_by_name,cancelled_by_name,cancel_reason,reprinted_by_name')
-    .eq('order_day', isoVN()).order('id', { ascending: false }).limit(1000);
+    .eq('order_day', bizDay()).order('id', { ascending: false }).limit(1000);
   if (error) return null;
   return data;
 }
@@ -753,7 +756,7 @@ function renderToday(list) {
   const bowls = paid.filter(o => o.product_code === 'bowl').length;
   const tops = paid.length - bowls;
   const rev = paid.reduce((s, o) => s + o.total, 0);
-  $('today').innerHTML = `Hôm nay: <b class="num">${bowls}</b> tô · <b class="num">${tops}</b> topping · <b class="num money">${money(rev)}</b>`;
+  $('today').innerHTML = `${bizDay() === isoVN() ? 'Hôm nay' : 'Ngày bán ' + dm(bizDay())}: <b class="num">${bowls}</b> tô · <b class="num">${tops}</b> topping · <b class="num money">${money(rev)}</b>`;
 
   // gom theo lần in (batch)
   const groups = [];
@@ -904,12 +907,12 @@ function shift(g, a, n) {
 function go(n) {            // lật kỳ; nếu quay về kỳ hiện tại thì neo vào hôm nay
   if (custom) return;
   anchor = shift(grain, anchor, n);
-  const [f, t] = period(grain, anchor), today = isoVN();
+  const [f, t] = period(grain, anchor), today = bizDay();
   if (f <= today && today <= t) anchor = today;
   renderReport();
 }
 function labelFor(g, a) {
-  const today = isoVN(), [f, t] = period(g, a);
+  const today = bizDay(), [f, t] = period(g, a);
   if (g === 'day') {
     const name = a === today ? 'Hôm nay' : a === addDays(today, -1) ? 'Hôm qua' : `${WD.at(wday(a))} ${dm(a)}`;
     return [name, `${WD.at(wday(a))}, ${dmy(a)}`];
@@ -929,7 +932,7 @@ function prevName(g) { return { day: 'hôm trước', week: 'tuần trước', m
 
 function setGrain(g) {
   grain = g; custom = null;
-  if (!anchor) anchor = isoVN();
+  if (!anchor) anchor = bizDay();
   document.querySelectorAll('#grain button').forEach(b => b.classList.toggle('on', b.dataset.g === g));
   renderReport();
 }
@@ -942,7 +945,7 @@ $('pickMonth').addEventListener('change', e => { if (e.target.value) { anchor = 
 $('pickYear').addEventListener('change', e => { anchor = e.target.value + '-01-01'; custom = null; renderReport(); });
 $('customToggle').addEventListener('click', () => {
   const box = $('customBox'); box.hidden = !box.hidden;
-  if (!box.hidden) { const [f, t] = custom ? [custom.from, custom.to] : period(grain, anchor || isoVN()); $('rFrom').value = f; $('rTo').value = t; }
+  if (!box.hidden) { const [f, t] = custom ? [custom.from, custom.to] : period(grain, anchor || bizDay()); $('rFrom').value = f; $('rTo').value = t; }
 });
 $('customGo').addEventListener('click', () => {
   let f = $('rFrom').value, t = $('rTo').value;
@@ -960,8 +963,8 @@ const EMPTY = { revenue: 0, bowls: 0, top5: 0, top10: 0, cancelled: 0 };
 let reportSeq = 0;
 
 async function renderReport() {
-  if (!anchor) anchor = isoVN();
-  const seq = ++reportSeq, today = isoVN();
+  if (!anchor) anchor = bizDay();
+  const seq = ++reportSeq, today = bizDay();
   let g = grain, from, to, prevFrom, prevTo, title, sub;
   if (custom) {
     g = 'custom'; from = custom.from; to = custom.to;
@@ -995,7 +998,8 @@ async function renderReport() {
   const rows = cur.data || [];
   if (g === 'day') {
     const by = new Map(rows.map(r => [r.hour, r]));
-    buckets = Array.from({ length: 24 }, (_, h) => ({ key: h, label: String(h), tick: h % 3 === 0 ? `${h}h` : '', name: `${h}:00 – ${h + 1}:00`, ...EMPTY, ...(by.get(h) || {}), future: from === today && h > Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: TZ })) }));
+    const nowH = Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: TZ })) % 24, nowI = (nowH - DAY_START_H + 24) % 24;
+    buckets = Array.from({ length: 24 }, (_, i) => { const h = (i + DAY_START_H) % 24; return { key: h, label: String(h), tick: i % 3 === 0 ? `${h}h` : '', name: `${h}:00 – ${h + 1}:00`, ...EMPTY, ...(by.get(h) || {}), future: from === today && i > nowI }; });
     $('cHead').textContent = 'Theo giờ'; $('rHead').textContent = 'Chi tiết theo giờ';
   } else if (g === 'year' || longCustom) {
     const by = new Map(rows.map(r => [r.period.slice(0, 7), r]));
@@ -1190,7 +1194,7 @@ async function bwSummary(force) {
 
 async function renderBowls() {
   if (role !== 'admin') return;
-  const today = isoVN();
+  const today = bizDay();
   const [s, h, d] = await Promise.all([
     bwSummary(true),
     sb.rpc('bowl_history', { p_limit: 40 }),
@@ -1313,7 +1317,7 @@ document.querySelector('nav').addEventListener('click', e => {
   tab = b.dataset.tab;
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
-  if (tab === 'report') { if (!anchor) { anchor = isoVN(); setGrain(grain); } else renderReport(); }
+  if (tab === 'report') { if (!anchor) { anchor = bizDay(); setGrain(grain); } else renderReport(); }
   if (tab === 'settings') { refreshPrinter(); renderAdmin(); }
   if (tab === 'bowls') renderBowls();
   window.scrollTo(0, 0);
